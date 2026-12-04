@@ -109,7 +109,7 @@ public final class MarketMenu implements Listener {
       inventory.setItem(SLOT_NEXT, button(Material.ARROW, "<yellow>Next Page"));
     }
     inventory.setItem(SLOT_INFO, button(Material.BOOK, "<gold>" + shops.size() + " Shops",
-                                        plugin.settings().teleportEnabled() ? "<gray>Click an entry to teleport to the shop" : "<gray>Suche mit /markt suche <Begriff>"));
+                                        plugin.settings().teleportEnabled() ? "<gray>Click an entry to teleport to the shop" : "<gray>Search with /ah search <term>"));
     player.openInventory(inventory);
   }
 

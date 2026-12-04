@@ -19,12 +19,12 @@ import java.util.Locale;
 import java.util.UUID;
 
 /**
- * /markt – öffnet den Marktplatz und verwaltet veröffentlichte Shops.
+ * /ah opens the public marketplace and manages published shops.
  */
 @SuppressWarnings("rawtypes")
 public final class MarketCommand implements CommandExecutor, TabCompleter {
 
-  private static final List<String> SUBCOMMANDS = List.of("suche", "meine", "veroeffentlichen", "entfernen", "info", "reload");
+  private static final List<String> SUBCOMMANDS = List.of("search", "mine", "publish", "unpublish", "info", "reload");
 
   private final LgaMarketPlugin plugin;
 
@@ -58,16 +58,16 @@ public final class MarketCommand implements CommandExecutor, TabCompleter {
 
     switch(sub) {
       case "" -> openMarket(player, MarketMenu.Filter.NONE);
-      case "suche", "search" -> {
+      case "search" -> {
         if(args.length < 2) {
           plugin.send(player, "usage");
         } else {
           openMarket(player, new MarketMenu.Filter(String.join(" ", Arrays.copyOfRange(args, 1, args.length)), null));
         }
       }
-      case "meine", "mine" -> openMarket(player, new MarketMenu.Filter(null, player.getUniqueId()));
-      case "veroeffentlichen", "veröffentlichen", "publish" -> publish(player);
-      case "entfernen", "unpublish", "remove" -> unpublish(player);
+      case "mine" -> openMarket(player, new MarketMenu.Filter(null, player.getUniqueId()));
+      case "publish" -> publish(player);
+      case "unpublish" -> unpublish(player);
       default -> plugin.send(player, "usage");
     }
     return true;
@@ -123,7 +123,7 @@ public final class MarketCommand implements CommandExecutor, TabCompleter {
       return;
     }
 
-    // Admins, die fremde Shops freigeben, und Spieler mit Bypass-Recht zahlen nichts (auch keine Verkaufsgebühr).
+    // Admins publishing shops owned by others and players with the bypass permission pay no fees.
     final boolean exempt = player.hasPermission("lgamarket.bypass-fee") || !isOwner;
     final Settings settings = plugin.settings();
     boolean paid = false;

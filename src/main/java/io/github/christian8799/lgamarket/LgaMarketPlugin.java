@@ -14,8 +14,8 @@ import java.util.UUID;
 import java.util.logging.Level;
 
 /**
- * LGAMarket – zweistufiges Shop-System für QuickShop-Hikari:
- * private Shops (kostenlos, nur in der Welt) und veröffentlichte Shops (gegen Gebühr im zentralen Marktplatz).
+ * LGAMarket – a two-tier shop system for QuickShop-Hikari:
+ * private shops (free, local visibility) and published shops (fee-based listing in the central marketplace).
  */
 @SuppressWarnings("rawtypes")
 public final class LgaMarketPlugin extends JavaPlugin {
@@ -32,7 +32,7 @@ public final class LgaMarketPlugin extends JavaPlugin {
     try {
       settings = Settings.load(getConfig());
     } catch(final RuntimeException ex) {
-      getLogger().log(Level.SEVERE, "Ungültige config.yml – Plugin wird deaktiviert.", ex);
+      getLogger().log(Level.SEVERE, "Invalid config.yml – disabling plugin.", ex);
       getServer().getPluginManager().disablePlugin(this);
       return;
     }
@@ -51,7 +51,7 @@ public final class LgaMarketPlugin extends JavaPlugin {
       command.setExecutor(executor);
       command.setTabCompleter(executor);
     }
-    getLogger().info("LGAMarket aktiv, " + storage.all().size() + " veröffentlichte Shops geladen.");
+    getLogger().info("LGAMarket enabled, " + storage.all().size() + " published shops loaded.");
   }
 
   @Override
@@ -62,7 +62,7 @@ public final class LgaMarketPlugin extends JavaPlugin {
     }
   }
 
-  /** Lädt die config.yml neu. Bei Fehlern bleiben die alten Einstellungen aktiv. */
+  /** Reloads config.yml. Previous settings remain active if loading fails. */
   public boolean reloadSettings() {
 
     try {
@@ -70,12 +70,12 @@ public final class LgaMarketPlugin extends JavaPlugin {
       settings = Settings.load(getConfig());
       return true;
     } catch(final RuntimeException ex) {
-      getLogger().log(Level.WARNING, "config.yml konnte nicht neu geladen werden", ex);
+      getLogger().log(Level.WARNING, "Could not reload config.yml", ex);
       return false;
     }
   }
 
-  /** Anzahl der veröffentlichten Shops, die aktuell dem Spieler gehören. */
+  /** Returns the number of currently published shops owned by the player. */
   public int countPublishedBy(final UUID owner) {
 
     int count = 0;

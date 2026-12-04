@@ -1,74 +1,75 @@
 # QuickShop-Hikari LGA Extension (LGAMarket)
 
-Zweistufiges Player-Shop-System für **Paper 1.21.x** mit zentralem öffentlichem Marktplatz, als Addon für
+A two-tier player shop system for **Paper 1.21.x**, adding a central public marketplace to
 [QuickShop-Hikari](https://github.com/QuickShop-Community/QuickShop-Hikari).
 
-## Idee
+## Concept
 
-| | Private Shops | Öffentliche Shops |
+| | Private shops | Public shops |
 |---|---|---|
-| Kosten | kostenlos | Gebühr |
-| Erstellen | ganz normal mit QuickShop (Kiste + Schild) | bestehenden Shop per `/markt veroeffentlichen` freigeben |
-| Auffindbar | nur vor Ort in der Welt | im zentralen Marktplatz (`/markt`) |
+| Cost | Free | Fee-based |
+| Creation | Create a normal QuickShop (chest + sign) | Publish an existing shop using `/ah publish` |
+| Visibility | Only accessible in the world | Listed in the central marketplace (`/ah`) |
 
-Alles, was nicht veröffentlicht wurde, bleibt ein privater Shop. Der Marktplatz zeigt ausschließlich veröffentlichte Shops.
+Shops remain private unless their owner publishes them. The marketplace only displays published shops.
 
-## Gebührenmodell (`config.yml` → `publish.fee-mode`)
+## Fee model (`config.yml` → `publish.fee-mode`)
 
-- `ONE_TIME`: einmalige Gebühr beim Veröffentlichen (`one-time-fee`)
-- `PERCENTAGE`: Prozent vom Erlös jedes Verkaufs über einen veröffentlichten Shop (`sale-percentage`)
-- `BOTH`: beides
+- `ONE_TIME`: one-time fee when publishing (`one-time-fee`)
+- `PERCENTAGE`: percentage of each sale made by a published shop (`sale-percentage`)
+- `BOTH`: both fees
 
-Die Gebühr wird dem Shop-Besitzer abgezogen und nicht gutgeschrieben (Geldsenke). Die Prozentgebühr fällt nur bei Verkäufen
-des Shops an (Spieler kauft Ware), nicht bei Ankauf-Shops. Spieler mit `lgamarket.bypass-fee` sowie Admins, die fremde
-Shops freigeben, sind komplett gebührenfrei.
+Fees are withdrawn from the shop owner and are not credited elsewhere (money sink). The percentage fee only applies
+when a player buys an item from a published selling shop, not to buying shops. Players with
+`lgamarket.bypass-fee` and admins publishing shops owned by someone else are exempt from all fees.
 
-## Befehle
+## Commands
 
-| Befehl | Beschreibung |
+| Command | Description |
 |---|---|
-| `/markt` | Marktplatz öffnen (Aliasse: `/market`, `/marktplatz`) |
-| `/markt suche <Begriff>` | nach Item, Item-Name oder Besitzer suchen |
-| `/markt meine` | eigene veröffentlichte Shops |
-| `/markt veroeffentlichen` | Shop, auf den du schaust, veröffentlichen |
-| `/markt entfernen` | Shop wieder aus dem Marktplatz nehmen (Shop bleibt bestehen) |
-| `/markt info` | aktuelle Gebühren anzeigen |
-| `/markt reload` | Config neu laden (Admin) |
+| `/ah` | Open the marketplace (aliases: `/market`, `/auctionhouse`) |
+| `/ah search <term>` | Search by item, item name, or owner |
+| `/ah mine` | View your published shops |
+| `/ah publish` | Publish the shop you are looking at |
+| `/ah unpublish` | Remove the shop from the marketplace (the shop itself remains) |
+| `/ah info` | Show the current fees |
+| `/ah reload` | Reload the configuration (admin) |
 
-Im Marktplatz teleportiert ein Klick auf einen Eintrag zum Shop (abschaltbar mit `market.teleport-enabled`).
+Clicking a marketplace entry teleports the player to the shop (can be disabled with
+`market.teleport-enabled`).
 
-## Berechtigungen
+## Permissions
 
-| Permission | Standard | Zweck |
+| Permission | Default | Description |
 |---|---|---|
-| `lgamarket.use` | alle | Marktplatz öffnen |
-| `lgamarket.publish` | alle | eigene Shops veröffentlichen/entfernen |
-| `lgamarket.teleport` | alle | aus dem Marktplatz teleportieren |
-| `lgamarket.bypass-fee` | niemand | keine Gebühren |
-| `lgamarket.admin` | OP | fremde Shops verwalten, Reload |
+| `lgamarket.use` | everyone | Open the marketplace |
+| `lgamarket.publish` | everyone | Publish or unpublish your own shops |
+| `lgamarket.teleport` | everyone | Teleport from the marketplace to a shop |
+| `lgamarket.bypass-fee` | nobody | Pay no fees |
+| `lgamarket.admin` | OP | Manage other players' shops and reload the config |
 
-## Zusammenspiel mit QSFindItemAddOn
+## Compatibility with QSFindItemAddOn
 
-Das Addon bringt ein eigenes Marktplatz-GUI mit und braucht QSFindItemAddOn **nicht**. QSFindItemAddOn listet standardmäßig
-*alle* Shops des Servers (auch private) und seine Verstecken-Funktion ist interner Code ohne API. Wenn du es trotzdem
-installiert lässt, nimm den Spielern `finditem.use` weg, sonst umgehen sie die Trennung zwischen privat und öffentlich.
+This addon includes its own marketplace GUI and does not require QSFindItemAddOn. QSFindItemAddOn lists all server shops
+by default, including private shops, and its hide feature is internal code without an API. If you keep it installed,
+remove `finditem.use` from regular players; otherwise, they can bypass the private/public separation.
 
-## Voraussetzungen
+## Requirements
 
 - Paper 1.21.x, Java 21
 - QuickShop-Hikari 6.3.x
-- ein von QuickShop unterstütztes Wirtschaftssystem (Vault + Economy-Plugin)
+- An economy provider supported by QuickShop (Vault + economy plugin)
 
-## Bauen
+## Build
 
-```
+```bash
 mvn clean package
 ```
 
-Das Jar liegt danach unter `target/LGAMarket-<version>.jar` und kommt in den `plugins`-Ordner. Die QuickShop-Version, gegen die
-gebaut wird, steht in der `pom.xml` (`qs-hikari.version`).
+The JAR is generated at `target/LGAMarket-<version>.jar`. Place it in the server's `plugins` folder. The QuickShop
+version used for compilation is configured in `pom.xml` (`qs-hikari.version`).
 
 ## Status
 
-Erste Version. Der Code wurde gegen die QuickShop-API-Quellen geschrieben, aber noch nicht gegen die echten Bibliotheken
-kompiliert und nicht auf einem Server getestet. Erst auf einem Testserver ausprobieren.
+Initial release. The code was written against the QuickShop API sources but has not yet been compiled against the
+actual dependencies or tested on a server. Test it on a staging server before using it in production.

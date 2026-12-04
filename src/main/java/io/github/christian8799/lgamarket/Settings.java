@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Unveränderliche, validierte Einstellungen aus der config.yml.
+ * Immutable, validated settings loaded from config.yml.
  */
 public record Settings(FeeMode feeMode, BigDecimal oneTimeFee, BigDecimal percentage, int maxPublishedPerPlayer,
                        boolean hideOutOfStock, boolean teleportEnabled, boolean logFees, String guiTitle,
@@ -37,13 +37,13 @@ public record Settings(FeeMode feeMode, BigDecimal oneTimeFee, BigDecimal percen
     try {
       mode = FeeMode.valueOf(config.getString("publish.fee-mode", "ONE_TIME").trim().toUpperCase(Locale.ROOT));
     } catch(final IllegalArgumentException ex) {
-      throw new IllegalArgumentException("publish.fee-mode muss ONE_TIME, PERCENTAGE oder BOTH sein", ex);
+      throw new IllegalArgumentException("publish.fee-mode must be ONE_TIME, PERCENTAGE, or BOTH", ex);
     }
 
     final BigDecimal oneTime = amount(config, "publish.one-time-fee", "500");
     final BigDecimal percentage = amount(config, "publish.sale-percentage", "5");
     if(percentage.compareTo(BigDecimal.valueOf(100)) > 0) {
-      throw new IllegalArgumentException("publish.sale-percentage darf höchstens 100 sein");
+      throw new IllegalArgumentException("publish.sale-percentage must not exceed 100");
     }
 
     final Set<String> keys = new LinkedHashSet<>();
@@ -80,10 +80,10 @@ public record Settings(FeeMode feeMode, BigDecimal oneTimeFee, BigDecimal percen
     try {
       value = new BigDecimal(String.valueOf(config.get(key, fallback)));
     } catch(final NumberFormatException ex) {
-      throw new IllegalArgumentException(key + " ist keine gültige Zahl", ex);
+      throw new IllegalArgumentException(key + " is not a valid number", ex);
     }
     if(value.signum() < 0 || value.compareTo(new BigDecimal("1000000000000")) > 0) {
-      throw new IllegalArgumentException(key + " liegt außerhalb des erlaubten Bereichs");
+      throw new IllegalArgumentException(key + " is outside the allowed range");
     }
     return value;
   }

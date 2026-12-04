@@ -11,7 +11,7 @@ commands:
   ah:
     description: Open the public marketplace
     aliases: [market, auctionhouse]
-    usage: /<command> [search <term>|mine|publish|unpublish|info|reload]
+    usage: /<command> [mine|publish|unpublish|info|reload]
 
 permissions:
   lgamarket.use:

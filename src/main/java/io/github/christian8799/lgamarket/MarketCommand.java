@@ -13,7 +13,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -24,7 +23,7 @@ import java.util.UUID;
 @SuppressWarnings("rawtypes")
 public final class MarketCommand implements CommandExecutor, TabCompleter {
 
-  private static final List<String> SUBCOMMANDS = List.of("search", "mine", "publish", "unpublish", "info", "reload");
+  private static final List<String> SUBCOMMANDS = List.of("mine", "publish", "unpublish", "info", "reload");
 
   private final LgaMarketPlugin plugin;
 
@@ -58,13 +57,6 @@ public final class MarketCommand implements CommandExecutor, TabCompleter {
 
     switch(sub) {
       case "" -> openMarket(player, MarketMenu.Filter.NONE);
-      case "search" -> {
-        if(args.length < 2) {
-          plugin.send(player, "usage");
-        } else {
-          openMarket(player, new MarketMenu.Filter(String.join(" ", Arrays.copyOfRange(args, 1, args.length)), null));
-        }
-      }
       case "mine" -> openMarket(player, new MarketMenu.Filter(null, player.getUniqueId()));
       case "publish" -> publish(player);
       case "unpublish" -> unpublish(player);

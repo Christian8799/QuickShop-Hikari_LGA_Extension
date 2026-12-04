@@ -28,7 +28,6 @@ when a player buys an item from a published selling shop, not to buying shops. P
 | Command | Description |
 |---|---|
 | `/ah` | Open the marketplace (aliases: `/market`, `/auctionhouse`) |
-| `/ah search <term>` | Search by item, item name, or owner |
 | `/ah mine` | View your published shops |
 | `/ah publish` | Publish the shop you are looking at |
 | `/ah unpublish` | Remove the shop from the marketplace (the shop itself remains) |

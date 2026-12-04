@@ -29,7 +29,7 @@ messages:
   prefix: "<dark_gray>[<gold>Marketplace<dark_gray>] <gray>"
   no-permission: "<red>You do not have permission to do that."
   players-only: "<red>This command can only be used by players."
-  usage: "Usage: <white>/ah [search <term>|mine|publish|unpublish|info|reload]"
+  usage: "Usage: <white>/ah [mine|publish|unpublish|info|reload]"
   look-at-shop: "<red>Look directly at your shop chest or shop sign."
   not-player-shop: "<red>This is not a player shop and cannot be published."
   not-owner: "<red>You do not own this shop."

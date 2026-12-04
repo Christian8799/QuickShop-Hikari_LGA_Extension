@@ -15,7 +15,7 @@ import java.util.Set;
  */
 public record Settings(FeeMode feeMode, BigDecimal oneTimeFee, BigDecimal percentage, int maxPublishedPerPlayer,
                        boolean hideOutOfStock, boolean teleportEnabled, boolean logFees, String guiTitle,
-                       Map<String, String> messages) {
+                       MallSettings mall, Map<String, String> messages) {
 
   public enum FeeMode {
     ONE_TIME, PERCENTAGE, BOTH;
@@ -31,6 +31,9 @@ public record Settings(FeeMode feeMode, BigDecimal oneTimeFee, BigDecimal percen
     }
   }
 
+  /** Mall rules. maxShops and maxMallsPerPlayer: 0 = unlimited. */
+  public record MallSettings(boolean enabled, double maxDistance, int maxShops, int maxMallsPerPlayer) {}
+
   public static Settings load(final ConfigurationSection config) {
 
     final FeeMode mode;
@@ -45,6 +48,14 @@ public record Settings(FeeMode feeMode, BigDecimal oneTimeFee, BigDecimal percen
     if(percentage.compareTo(BigDecimal.valueOf(100)) > 0) {
       throw new IllegalArgumentException("publish.sale-percentage must not exceed 100");
     }
+
+    final double maxDistance = config.getDouble("mall.max-distance", 50.0);
+    if(!(maxDistance > 0) || maxDistance > 100_000) {
+      throw new IllegalArgumentException("mall.max-distance must be greater than 0 and at most 100000");
+    }
+    final MallSettings mall = new MallSettings(config.getBoolean("mall.enabled", true), maxDistance,
+                                               Math.max(0, config.getInt("mall.max-shops", 10)),
+                                               Math.max(0, config.getInt("mall.max-per-player", 1)));
 
     final Set<String> keys = new LinkedHashSet<>();
     final ConfigurationSection actual = config.getConfigurationSection("messages");
@@ -71,7 +82,7 @@ public record Settings(FeeMode feeMode, BigDecimal oneTimeFee, BigDecimal percen
                         config.getBoolean("market.teleport-enabled", true),
                         config.getBoolean("log-fees", false),
                         config.getString("gui-title", "<dark_green>Marktplatz <gray>(<page>/<pages>)"),
-                        Map.copyOf(messages));
+                        mall, Map.copyOf(messages));
   }
 
   private static BigDecimal amount(final ConfigurationSection config, final String key, final String fallback) {

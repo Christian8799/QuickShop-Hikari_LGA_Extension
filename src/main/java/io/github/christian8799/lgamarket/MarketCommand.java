@@ -19,17 +19,20 @@ import java.util.UUID;
 
 /**
  * /ah opens the public marketplace, filters it by item, and manages published shops.
+ * /ah mall and /ah shops (see {@link MallCommand}) manage malls and count shops.
  */
 @SuppressWarnings("rawtypes")
 public final class MarketCommand implements CommandExecutor, TabCompleter {
 
-  private static final List<String> SUBCOMMANDS = List.of("mine", "publish", "unpublish", "info", "reload");
+  private static final List<String> SUBCOMMANDS = List.of("mine", "publish", "unpublish", "info", "mall", "shops", "reload");
 
   private final LgaMarketPlugin plugin;
+  private final MallCommand mallCommand;
 
   public MarketCommand(final LgaMarketPlugin plugin) {
 
     this.plugin = plugin;
+    this.mallCommand = new MallCommand(plugin);
   }
 
   @Override
@@ -50,6 +53,10 @@ public final class MarketCommand implements CommandExecutor, TabCompleter {
       sendInfo(sender);
       return true;
     }
+    if(sub.equals("shops")) {
+      mallCommand.shops(sender, args);
+      return true;
+    }
     if(!(sender instanceof final Player player)) {
       plugin.send(sender, "players-only");
       return true;
@@ -60,6 +67,7 @@ public final class MarketCommand implements CommandExecutor, TabCompleter {
       case "mine" -> openMarket(player, new MarketMenu.Filter(null, player.getUniqueId()));
       case "publish" -> publish(player);
       case "unpublish" -> unpublish(player);
+      case "mall" -> mallCommand.mall(player, args);
       default -> {
         final Material item = Material.matchMaterial(args[0]);
         if(item == null || !item.isItem()) {
@@ -81,7 +89,7 @@ public final class MarketCommand implements CommandExecutor, TabCompleter {
     plugin.menu().open(player, filter, 1);
   }
 
-  private Shop lookedAtShop(final Player player) {
+  static Shop lookedAtShop(final Player player) {
 
     final Block target = player.getTargetBlockExact(6);
     if(target == null) {
@@ -203,8 +211,9 @@ public final class MarketCommand implements CommandExecutor, TabCompleter {
   public List<String> onTabComplete(@NotNull final CommandSender sender, @NotNull final Command command, @NotNull final String alias,
                                     @NotNull final String[] args) {
 
-    if(args.length != 1) {
-      return List.of();
+    if(args.length >= 2) {
+      final String first = args[0].toLowerCase(Locale.ROOT);
+      return first.equals("mall") || first.equals("shops") ? mallCommand.tabComplete(sender, args) : List.of();
     }
     final String prefix = args[0].toLowerCase(Locale.ROOT);
     final List<String> result = new ArrayList<>();

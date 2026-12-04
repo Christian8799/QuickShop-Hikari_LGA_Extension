@@ -22,8 +22,10 @@ public final class LgaMarketPlugin extends JavaPlugin {
 
   private volatile Settings settings;
   private MarketStorage storage;
+  private MallStorage malls;
   private FeeService fees;
   private MarketMenu menu;
+  private MallService mallService;
 
   @Override
   public void onEnable() {
@@ -39,19 +41,22 @@ public final class LgaMarketPlugin extends JavaPlugin {
 
     storage = new MarketStorage(this);
     storage.load();
+    malls = new MallStorage(this);
+    malls.load();
     fees = new FeeService(this);
     menu = new MarketMenu(this);
+    mallService = new MallService(this);
 
     getServer().getPluginManager().registerEvents(menu, this);
     getServer().getPluginManager().registerEvents(new ShopListener(this), this);
 
-    final PluginCommand command = getCommand("markt");
+    final PluginCommand command = getCommand("ah");
     if(command != null) {
       final MarketCommand executor = new MarketCommand(this);
       command.setExecutor(executor);
       command.setTabCompleter(executor);
     }
-    getLogger().info("LGAMarket enabled, " + storage.all().size() + " published shops loaded.");
+    getLogger().info("LGAMarket enabled, " + storage.all().size() + " published shops and " + malls.all().size() + " malls loaded.");
   }
 
   @Override
@@ -59,6 +64,9 @@ public final class LgaMarketPlugin extends JavaPlugin {
 
     if(storage != null) {
       storage.saveNow();
+    }
+    if(malls != null) {
+      malls.saveNow();
     }
   }
 
@@ -107,6 +115,16 @@ public final class LgaMarketPlugin extends JavaPlugin {
   public MarketStorage storage() {
 
     return storage;
+  }
+
+  public MallStorage malls() {
+
+    return malls;
+  }
+
+  public MallService mallService() {
+
+    return mallService;
   }
 
   public FeeService fees() {

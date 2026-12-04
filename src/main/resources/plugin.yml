@@ -1,0 +1,31 @@
+name: LGAMarket
+version: '${project.version}'
+main: io.github.christian8799.lgamarket.LgaMarketPlugin
+api-version: '1.21'
+description: Private und öffentliche Player-Shops mit zentralem Marktplatz (QuickShop-Hikari-Addon)
+authors: [Christian8799]
+depend:
+  - QuickShop-Hikari
+
+commands:
+  markt:
+    description: Öffentlicher Marktplatz
+    aliases: [market, marktplatz]
+    usage: /<command> [suche <Begriff>|meine|veroeffentlichen|entfernen|info|reload]
+
+permissions:
+  lgamarket.use:
+    description: Marktplatz öffnen und durchsuchen
+    default: true
+  lgamarket.publish:
+    description: Eigene Shops veröffentlichen und wieder entfernen
+    default: true
+  lgamarket.teleport:
+    description: Aus dem Marktplatz zu einem Shop teleportieren
+    default: true
+  lgamarket.bypass-fee:
+    description: Keine Veröffentlichungs- und Verkaufsgebühr
+    default: false
+  lgamarket.admin:
+    description: Fremde Shops veröffentlichen/entfernen, Config neu laden
+    default: op

@@ -1,57 +1,57 @@
-# LGAMarket – Konfiguration
-# Private Shops sind kostenlos und nie im Marktplatz sichtbar.
-# Nur Shops, die ein Spieler per /markt veroeffentlichen freigibt, erscheinen im Marktplatz.
+# LGAMarket configuration
+# Private shops are free and are never listed in the marketplace.
+# Only shops explicitly published with /ah publish appear in the marketplace.
 
 publish:
-  # ONE_TIME   = einmalige Gebühr beim Veröffentlichen
-  # PERCENTAGE = Prozent vom Erlös jedes Verkaufs (nur für veröffentlichte Shops)
-  # BOTH       = beides
+  # ONE_TIME   = one-time fee when publishing
+  # PERCENTAGE = percentage of each sale (published shops only)
+  # BOTH       = both
   fee-mode: ONE_TIME
-  # Einmalige Gebühr (gilt bei ONE_TIME und BOTH)
+  # One-time publishing fee (used with ONE_TIME and BOTH)
   one-time-fee: 500
-  # Prozent vom Verkaufserlös, wird dem Shop-Besitzer abgezogen (gilt bei PERCENTAGE und BOTH)
+  # Percentage of the sale amount charged to the shop owner (used with PERCENTAGE and BOTH)
   sale-percentage: 5
-  # Maximal veröffentlichte Shops pro Spieler (0 = unbegrenzt)
+  # Maximum number of published shops per player (0 = unlimited)
   max-per-player: 5
 
 market:
-  # Verkaufs-Shops ohne Lagerbestand im Marktplatz ausblenden (nur bei geladenen Shops prüfbar)
+  # Hide selling shops with no stock from the marketplace (only verifiable for loaded shops)
   hide-out-of-stock: false
-  # Klick auf einen Eintrag teleportiert zum Shop
+  # Clicking an entry teleports the player to the shop
   teleport-enabled: true
 
-# Jede abgezogene Prozent-Gebühr in die Konsole schreiben
+# Log every deducted percentage fee to the console
 log-fees: false
 
-gui-title: "<dark_green>Marktplatz <gray>(<page>/<pages>)"
+gui-title: "<dark_green>Marketplace <gray>(<page>/<pages>)"
 
 messages:
-  prefix: "<dark_gray>[<gold>Markt<dark_gray>] <gray>"
-  no-permission: "<red>Dazu hast du keine Berechtigung."
-  players-only: "<red>Dieser Befehl ist nur für Spieler."
-  usage: "Nutzung: <white>/markt [suche <Begriff>|meine|veroeffentlichen|entfernen|info]"
-  look-at-shop: "<red>Schau dazu direkt auf deine Shop-Kiste oder das Shop-Schild."
-  not-player-shop: "<red>Das ist kein Spieler-Shop und kann nicht veröffentlicht werden."
-  not-owner: "<red>Dieser Shop gehört dir nicht."
-  already-published: "<yellow>Dieser Shop ist bereits im Marktplatz veröffentlicht."
-  not-published: "<yellow>Dieser Shop ist nicht im Marktplatz veröffentlicht."
-  limit-reached: "<red>Du kannst höchstens <max> Shops veröffentlichen."
-  insufficient: "<red>Dir fehlt Geld: Die Veröffentlichung kostet <fee>."
-  economy-unavailable: "<red>Das Wirtschaftssystem ist gerade nicht verfügbar."
-  payment-failed: "<red>Die Zahlung ist fehlgeschlagen. Es wurde nichts veröffentlicht."
-  published-paid: "<green>Dein Shop ist jetzt im Marktplatz! <gray>Gebühr: <white><fee>"
-  published-free: "<green>Dein Shop ist jetzt im Marktplatz!"
-  sale-fee-hint: "Pro Verkauf werden <white><percent>%</white> Marktgebühr fällig."
-  unpublished: "<green>Der Shop wurde aus dem Marktplatz entfernt. <gray>(Der Shop selbst bleibt bestehen.)"
-  market-empty: "<yellow>Im Marktplatz sind aktuell keine Shops."
-  search-empty: "<yellow>Keine Shops für diese Suche gefunden."
-  teleport-disabled: "<red>Teleportieren ist deaktiviert – bitte besuche den Shop zu Fuß."
-  teleport-gone: "<red>Dieser Shop existiert nicht mehr."
-  teleport-unsafe: "<red>Am Shop wurde kein sicherer Landeplatz gefunden."
-  teleporting: "<green>Du wirst zum Shop teleportiert …"
-  info-header: "<gold>Marktplatz-Gebühren"
-  info-free: "Veröffentlichen ist kostenlos."
-  info-one-time: "Einmalig beim Veröffentlichen: <white><fee>"
-  info-percentage: "Pro Verkauf: <white><percent>%</white> vom Erlös"
-  reload-ok: "<green>Konfiguration neu geladen."
-  reload-failed: "<red>Konfiguration ungültig, alte Werte bleiben aktiv. Details in der Konsole."
+  prefix: "<dark_gray>[<gold>Marketplace<dark_gray>] <gray>"
+  no-permission: "<red>You do not have permission to do that."
+  players-only: "<red>This command can only be used by players."
+  usage: "Usage: <white>/ah [search <term>|mine|publish|unpublish|info|reload]"
+  look-at-shop: "<red>Look directly at your shop chest or shop sign."
+  not-player-shop: "<red>This is not a player shop and cannot be published."
+  not-owner: "<red>You do not own this shop."
+  already-published: "<yellow>This shop is already listed in the marketplace."
+  not-published: "<yellow>This shop is not listed in the marketplace."
+  limit-reached: "<red>You can publish a maximum of <max> shops."
+  insufficient: "<red>You do not have enough money. Publishing costs <fee>."
+  economy-unavailable: "<red>The economy system is currently unavailable."
+  payment-failed: "<red>Payment failed. The shop was not published."
+  published-paid: "<green>Your shop is now listed in the marketplace! <gray>Fee: <white><fee>"
+  published-free: "<green>Your shop is now listed in the marketplace!"
+  sale-fee-hint: "A marketplace fee of <white><percent>%</white> applies to each sale."
+  unpublished: "<green>Your shop has been removed from the marketplace. <gray>(The shop itself remains.)"
+  market-empty: "<yellow>There are currently no shops in the marketplace."
+  search-empty: "<yellow>No shops found for that search."
+  teleport-disabled: "<red>Teleportation is disabled. Please visit the shop on foot."
+  teleport-gone: "<red>This shop no longer exists."
+  teleport-unsafe: "<red>No safe landing spot could be found at this shop."
+  teleporting: "<green>Teleporting you to the shop..."
+  info-header: "<gold>Marketplace fees"
+  info-free: "Publishing is free."
+  info-one-time: "One-time publishing fee: <white><fee>"
+  info-percentage: "Per sale: <white><percent>%</white> of the sale amount"
+  reload-ok: "<green>Configuration reloaded."
+  reload-failed: "<red>Invalid configuration. Previous settings remain active. See the console for details."

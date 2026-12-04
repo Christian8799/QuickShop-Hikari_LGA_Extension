@@ -11,8 +11,8 @@ import org.bukkit.event.Listener;
 import java.math.BigDecimal;
 
 /**
- * Reagiert auf QuickShop-Ereignisse: Prozent-Gebühr bei Verkäufen veröffentlichter Shops
- * und Aufräumen, wenn ein Shop endgültig gelöscht wird.
+ * Handles QuickShop events: percentage fees on sales from published shops
+ * and cleanup when a shop is permanently deleted.
  */
 @SuppressWarnings("rawtypes")
 public final class ShopListener implements Listener {
@@ -32,7 +32,7 @@ public final class ShopListener implements Listener {
     if(entry == null || entry.feeExempt()) {
       return;
     }
-    // Nur Verkäufe des Shops (Spieler kauft Ware) – bei Ankauf-Shops zahlt der Besitzer aus, dort fällt keine Gebühr an.
+    // Only shop sales (a player buys an item) are charged. Buying shops pay out to the owner and are not charged.
     if(shop.shopType().isBuying()) {
       return;
     }
@@ -42,7 +42,7 @@ public final class ShopListener implements Listener {
   @EventHandler(priority = EventPriority.MONITOR)
   public void onShopDelete(final ShopDeleteEvent event) {
 
-    // memory() = nur aus dem Speicher entladen, der Shop existiert weiter
+    // memory() = unloaded from memory only; the shop still exists
     if(!event.isPhase(Phase.POST) || event.memory()) {
       return;
     }

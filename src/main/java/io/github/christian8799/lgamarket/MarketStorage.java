@@ -14,12 +14,12 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 
 /**
- * Merkt sich, welche Shops (per QuickShop-Shop-ID) im Marktplatz veröffentlicht sind.
- * Alles, was nicht hier steht, ist ein privater Shop und taucht nirgends im Marktplatz auf.
+ * Tracks which shops (by QuickShop shop ID) are published in the marketplace.
+ * Any shop not listed here is private and does not appear in the marketplace.
  */
 public final class MarketStorage {
 
-  /** Ein veröffentlichter Shop. feeExempt = beim Veröffentlichen von Gebühren befreit (Bypass-Recht oder Admin). */
+  /** A published shop. feeExempt = exempt from fees when published (bypass permission or admin). */
   public record Entry(long shopId, UUID publishedBy, long publishedAt, boolean feeExempt) {}
 
   private final LgaMarketPlugin plugin;
@@ -55,7 +55,7 @@ public final class MarketStorage {
         entries.put(id, new Entry(id, by == null ? null : UUID.fromString(by), section.getLong("published-at"),
                                   section.getBoolean("fee-exempt", false)));
       } catch(final IllegalArgumentException ex) {
-        plugin.getLogger().warning("Ungültiger Eintrag in published.yml übersprungen: " + key);
+        plugin.getLogger().warning("Skipping invalid entry in published.yml: " + key);
       }
     }
   }
@@ -108,7 +108,7 @@ public final class MarketStorage {
     Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> write(yaml));
   }
 
-  /** Synchron speichern, z. B. beim Abschalten des Plugins. */
+  /** Saves synchronously, for example when the plugin is disabled. */
   public void saveNow() {
 
     write(snapshot());
@@ -121,7 +121,7 @@ public final class MarketStorage {
         plugin.getDataFolder().mkdirs();
         yaml.save(file);
       } catch(final IOException ex) {
-        plugin.getLogger().log(Level.SEVERE, "published.yml konnte nicht gespeichert werden", ex);
+        plugin.getLogger().log(Level.SEVERE, "Could not save published.yml", ex);
       }
     }
   }

@@ -32,7 +32,7 @@ import java.util.Locale;
 import java.util.UUID;
 
 /**
- * Der zentrale Marktplatz als Kisten-GUI: zeigt nur veröffentlichte Shops, mit Seiten, Suche und Teleport.
+ * The central chest-style marketplace GUI. It only displays published shops and supports pagination, search, and teleportation.
  */
 @SuppressWarnings("rawtypes")
 public final class MarketMenu implements Listener {
@@ -42,7 +42,7 @@ public final class MarketMenu implements Listener {
   private static final int SLOT_INFO = 49;
   private static final int SLOT_NEXT = 53;
 
-  /** Suchfilter: Text (Item/Besitzer) und/oder Besitzer-UUID. */
+  /** Search filter: text (item/owner) and/or owner UUID. */
   public record Filter(String text, UUID owner) {
 
     public static final Filter NONE = new Filter(null, null);
@@ -103,13 +103,13 @@ public final class MarketMenu implements Listener {
     }
 
     if(page > 1) {
-      inventory.setItem(SLOT_PREV, button(Material.ARROW, "<yellow>Vorherige Seite"));
+      inventory.setItem(SLOT_PREV, button(Material.ARROW, "<yellow>Previous Page"));
     }
     if(page < pages) {
-      inventory.setItem(SLOT_NEXT, button(Material.ARROW, "<yellow>Nächste Seite"));
+      inventory.setItem(SLOT_NEXT, button(Material.ARROW, "<yellow>Next Page"));
     }
     inventory.setItem(SLOT_INFO, button(Material.BOOK, "<gold>" + shops.size() + " Shops",
-                                        plugin.settings().teleportEnabled() ? "<gray>Klick auf einen Eintrag: zum Shop teleportieren" : "<gray>Suche mit /markt suche <Begriff>"));
+                                        plugin.settings().teleportEnabled() ? "<gray>Click an entry to teleport to the shop" : "<gray>Search with /ah search <term>"));
     player.openInventory(inventory);
   }
 
@@ -181,14 +181,14 @@ public final class MarketMenu implements Listener {
       lore.addAll(meta.lore());
       lore.add(Component.empty());
     }
-    lore.add(line("<gray>Typ: " + (buying ? "<aqua>Kauft an" : "<green>Verkauft")));
-    lore.add(line("<gray>Preis: <white>" + shop.format(world, shop.getCurrency())));
-    lore.add(line("<gray>" + (buying ? "Platz" : "Lager") + ": <white>" + stock(shop, buying)));
-    lore.add(line("<gray>Besitzer: <white>" + shop.getOwner().getDisplay()));
-    lore.add(line("<gray>Welt: <white>" + world));
+    lore.add(line("<gray>Type: " + (buying ? "<aqua>Buying" : "<green>Selling")));
+    lore.add(line("<gray>Price: <white>" + shop.format(world, shop.getCurrency())));
+    lore.add(line("<gray>" + (buying ? "Space" : "Stock") + ": <white>" + stock(shop, buying)));
+    lore.add(line("<gray>Owner: <white>" + shop.getOwner().getDisplay()));
+    lore.add(line("<gray>World: <white>" + world));
     if(plugin.settings().teleportEnabled()) {
       lore.add(Component.empty());
-      lore.add(line("<yellow>Klick: zum Shop teleportieren"));
+      lore.add(line("<yellow>Click to teleport to the shop"));
     }
     meta.lore(lore);
     item.setItemMeta(meta);
@@ -278,7 +278,7 @@ public final class MarketMenu implements Listener {
     plugin.send(player, "teleporting");
   }
 
-  /** Sucht einen begehbaren Platz neben oder auf dem Shop-Block. */
+  /** Sucht einen begehbaren Space neben oder auf dem Shop-Block. */
   private static Location safeLocation(final Block shopBlock) {
 
     if(shopBlock.getWorld() == null) {

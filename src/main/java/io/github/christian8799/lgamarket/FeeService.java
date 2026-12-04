@@ -11,8 +11,8 @@ import java.math.RoundingMode;
 import java.util.logging.Level;
 
 /**
- * Bucht Veröffentlichungs- und Verkaufsgebühren über den Economy-Provider von QuickShop.
- * Die Gebühren werden dem Besitzer abgezogen und nicht gutgeschrieben (Geldsenke).
+ * Charges publishing and sales fees through QuickShop's economy provider.
+ * Fees are withdrawn from the shop owner and are not credited to another account (a money sink).
  */
 @SuppressWarnings("rawtypes")
 public final class FeeService {
@@ -38,7 +38,7 @@ public final class FeeService {
     return location.getWorld() == null ? "world" : location.getWorld().getName();
   }
 
-  /** Formatiert einen Betrag mit dem Währungsformat des Wirtschaftssystems. */
+  /** Formats an amount using the economy provider's currency format. */
   public String format(final BigDecimal amount, final Shop shop) {
 
     final EconomyProvider provider = provider();
@@ -53,7 +53,7 @@ public final class FeeService {
     return org.bukkit.Bukkit.getWorlds().isEmpty() ? "world" : org.bukkit.Bukkit.getWorlds().get(0).getName();
   }
 
-  /** Zieht die einmalige Veröffentlichungsgebühr vom Shop-Besitzer ein. */
+  /** Charges the one-time publishing fee to the shop owner. */
   public Result chargePublishFee(final Shop shop) {
 
     final BigDecimal fee = plugin.settings().oneTimeFee();
@@ -73,12 +73,12 @@ public final class FeeService {
       }
       return provider.withdraw(payer, world, currency, fee) ? Result.OK : Result.FAILED;
     } catch(final RuntimeException ex) {
-      plugin.getLogger().log(Level.SEVERE, "Veröffentlichungsgebühr konnte nicht eingezogen werden (Shop " + shop.getShopId() + ")", ex);
+      plugin.getLogger().log(Level.SEVERE, "Could not collect publishing fee (Shop " + shop.getShopId() + ")", ex);
       return Result.FAILED;
     }
   }
 
-  /** Zieht die prozentuale Gebühr von einem Verkaufserlös ab. Gibt den abgezogenen Betrag zurück (0 = nichts). */
+  /** Deducts the percentage fee from a sale amount. Returns the deducted amount (0 = none). */
   public BigDecimal chargeSaleFee(final Shop shop, final BigDecimal saleAmount) {
 
     final Settings settings = plugin.settings();
@@ -100,13 +100,13 @@ public final class FeeService {
     try {
       if(provider.withdraw(owner, worldOf(shop), shop.getCurrency(), fee)) {
         if(settings.logFees()) {
-          plugin.getLogger().info("Marktgebühr " + fee.toPlainString() + " von " + owner.getDisplay() + " (Shop " + shop.getShopId() + ")");
+          plugin.getLogger().info("Marketplace fee " + fee.toPlainString() + " von " + owner.getDisplay() + " (Shop " + shop.getShopId() + ")");
         }
         return fee;
       }
-      plugin.getLogger().warning("Marktgebühr " + fee.toPlainString() + " konnte bei " + owner.getDisplay() + " nicht abgezogen werden (Shop " + shop.getShopId() + ")");
+      plugin.getLogger().warning("Marketplace fee " + fee.toPlainString() + " konnte bei " + owner.getDisplay() + " nicht abgezogen werden (Shop " + shop.getShopId() + ")");
     } catch(final RuntimeException ex) {
-      plugin.getLogger().log(Level.SEVERE, "Marktgebühr fehlgeschlagen (Shop " + shop.getShopId() + ")", ex);
+      plugin.getLogger().log(Level.SEVERE, "Marketplace fee fehlgeschlagen (Shop " + shop.getShopId() + ")", ex);
     }
     return BigDecimal.ZERO;
   }

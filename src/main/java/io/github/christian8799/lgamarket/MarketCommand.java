@@ -3,6 +3,7 @@ package io.github.christian8799.lgamarket;
 import com.ghostchu.quickshop.api.QuickShopAPI;
 import com.ghostchu.quickshop.api.shop.Shop;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -11,14 +12,13 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
 /**
- * /ah opens the public marketplace and manages published shops.
+ * /ah opens the public marketplace, filters it by item, and manages published shops.
  */
 @SuppressWarnings("rawtypes")
 public final class MarketCommand implements CommandExecutor, TabCompleter {
@@ -60,7 +60,14 @@ public final class MarketCommand implements CommandExecutor, TabCompleter {
       case "mine" -> openMarket(player, new MarketMenu.Filter(null, player.getUniqueId()));
       case "publish" -> publish(player);
       case "unpublish" -> unpublish(player);
-      default -> plugin.send(player, "usage");
+      default -> {
+        final Material item = Material.matchMaterial(args[0]);
+        if(item == null || !item.isItem()) {
+          plugin.send(player, "usage");
+          return true;
+        }
+        openMarket(player, new MarketMenu.Filter(item, null));
+      }
     }
     return true;
   }
@@ -207,6 +214,14 @@ public final class MarketCommand implements CommandExecutor, TabCompleter {
       }
       if(sub.startsWith(prefix)) {
         result.add(sub);
+      }
+    }
+    for(final Material material : Material.values()) {
+      if(material.isItem()) {
+        final String itemName = material.name().toLowerCase(Locale.ROOT);
+        if(itemName.startsWith(prefix)) {
+          result.add(itemName);
+        }
       }
     }
     return result;

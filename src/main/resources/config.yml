@@ -20,6 +20,20 @@ market:
   # Clicking an entry teleports the player to the shop
   teleport-enabled: true
 
+# Shop counting and malls (/ah shops, /ah mall).
+# Every shop is either a single shop (counted on its own) or part of exactly one mall.
+# These values are the groundwork for a later shop/mall license system.
+mall:
+  # false = malls are disabled, every shop counts as a single shop
+  enabled: true
+  # Maximum distance in blocks between the shop chests of one mall (same world).
+  # A new chest must be within this distance of every chest already in the mall.
+  max-distance: 50
+  # Maximum shop chests per mall (0 = unlimited)
+  max-shops: 10
+  # Maximum malls per player (0 = unlimited)
+  max-per-player: 1
+
 # Log every deducted percentage fee to the console
 log-fees: false
 
@@ -29,7 +43,7 @@ messages:
   prefix: "<dark_gray>[<gold>Marketplace<dark_gray>] <gray>"
   no-permission: "<red>You do not have permission to do that."
   players-only: "<red>This command can only be used by players."
-  usage: "Usage: <white>/ah [<minecraft-item>|mine|publish|unpublish|info|reload]"
+  usage: "Usage: <white>/ah [<minecraft-item>|mine|publish|unpublish|info|mall|shops|reload]"
   look-at-shop: "<red>Look directly at your shop chest or shop sign."
   not-player-shop: "<red>This is not a player shop and cannot be published."
   not-owner: "<red>You do not own this shop."
@@ -53,5 +67,36 @@ messages:
   info-free: "Publishing is free."
   info-one-time: "One-time publishing fee: <white><fee>"
   info-percentage: "Per sale: <white><percent>%</white> of the sale amount"
+  player-not-found: "<red>Player not found."
+  shops-header: "<gold>Shops of <white><player>"
+  shops-single: "Single shops: <white><count>"
+  shops-malls: "Malls: <white><malls></white> <gray>(<count> shops)"
+  shops-total: "Total: <white><total>"
+  mall-disabled: "<red>The mall system is disabled."
+  mall-usage: "Usage: <white>/ah mall [create|add|remove|delete|info|list] [name]"
+  mall-invalid-name: "<red>Invalid mall name. Use 3-24 characters: letters, digits, _ and -."
+  mall-name-taken: "<red>A mall named <white><name></white> already exists."
+  mall-not-found: "<red>There is no mall named <white><name></white>."
+  mall-not-owner: "<red>You do not own this mall."
+  mall-limit-reached: "<red>The mall limit of <max> has been reached."
+  mall-created: "<green>Mall <white><name></white> created. <gray>(<count>/<max> shops)"
+  mall-shop-added: "<green>Shop added to mall <white><name></white>. <gray>(<count>/<max> shops)"
+  mall-shop-removed: "<green>Shop removed from mall <white><name></white>. It is a single shop again."
+  mall-dissolved: "<yellow>Mall <white><name></white> has no shops left and was dissolved."
+  mall-deleted: "<green>Mall <white><name></white> deleted. Its shops are single shops again."
+  mall-shop-in-mall: "<red>This shop already belongs to a mall."
+  mall-shop-not-in-mall: "<yellow>This shop is not part of a mall."
+  mall-shop-wrong-owner: "<red>This shop does not belong to the owner of the mall."
+  mall-full: "<red>This mall is full (max. <max> shops)."
+  mall-different-world: "<red>All shops of a mall must be in the same world."
+  mall-too-far: "<red>This shop is more than <distance> blocks away from another shop of the mall."
+  mall-info-header: "<gold>Mall <white><name>"
+  mall-info-owner: "Owner: <white><owner>"
+  mall-info-shops: "Shops: <white><count>/<max></white> <gray>(max. distance <distance> blocks)"
+  mall-info-shop: "<gray> - #<id> <white><item></white> at <x>, <y>, <z>"
+  mall-info-more: "<gray> ... and <count> more"
+  mall-list-header: "<gold>Your malls"
+  mall-list-entry: "<gray> - <white><name></white> (<count>/<max> shops)"
+  mall-list-empty: "<yellow>You do not own any malls."
   reload-ok: "<green>Configuration reloaded."
   reload-failed: "<red>Invalid configuration. Previous settings remain active. See the console for details."

@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 
 /**
  * Handles QuickShop events: percentage fees on sales from published shops
- * and cleanup when a shop is permanently deleted.
+ * and cleanup (marketplace listing, mall membership) when a shop is permanently deleted.
  */
 @SuppressWarnings("rawtypes")
 public final class ShopListener implements Listener {
@@ -46,6 +46,9 @@ public final class ShopListener implements Listener {
     if(!event.isPhase(Phase.POST) || event.memory()) {
       return;
     }
-    event.shop().ifPresent(shop -> plugin.storage().unpublish(shop.getShopId()));
+    event.shop().ifPresent(shop -> {
+      plugin.storage().unpublish(shop.getShopId());
+      plugin.malls().removeShop(shop.getShopId());
+    });
   }
 }

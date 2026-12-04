@@ -23,6 +23,24 @@ Fees are withdrawn from the shop owner and are not credited elsewhere (money sin
 when a player buys an item from a published selling shop, not to buying shops. Players with
 `lgamarket.bypass-fee` and admins publishing shops owned by someone else are exempt from all fees.
 
+## Shop counting and malls
+
+Every QuickShop shop is either a **single shop** (counted on its own) or part of exactly one **mall**. A mall is a
+named group of shop chests owned by one player; this is the groundwork for a later shop/mall license system.
+
+Rules (`config.yml` → `mall`):
+
+- All chests of a mall are in the same world and at most `max-distance` blocks (default 50) apart: a new chest must be
+  within that distance of **every** chest already in the mall.
+- A mall holds at most `max-shops` chests (default 10) and a player owns at most `max-per-player` malls (default 1).
+  `0` means unlimited. `enabled: false` turns malls off; shops then only count as single shops.
+- Removing the last chest of a mall (or deleting the shop) dissolves the mall. Deleting a mall keeps its shops.
+- Malls are stored in `malls.yml`.
+
+`MallService` is the single place a license system hooks into: `maxShopsPerMall`, `maxMallsPerPlayer`, and
+`maxDistance` currently return the config values for everyone, and `count` returns single shops, malls, and mall shops
+per player.
+
 ## Commands
 
 | Command | Description |
@@ -33,6 +51,14 @@ when a player buys an item from a published selling shop, not to buying shops. P
 | `/ah publish` | Publish the shop you are looking at |
 | `/ah unpublish` | Remove the shop from the marketplace (the shop itself remains) |
 | `/ah info` | Show the current fees |
+| `/ah shops` | Show your number of single shops, malls, and shops in malls |
+| `/ah shops <player>` | Same for another player (admin) |
+| `/ah mall create <name>` | Create a mall with the shop you are looking at as its first chest |
+| `/ah mall add <name>` | Add the shop you are looking at to a mall |
+| `/ah mall remove` | Remove the shop you are looking at from its mall (it becomes a single shop) |
+| `/ah mall delete <name>` | Dissolve a mall (its shops stay as single shops) |
+| `/ah mall info [name]` | Show a mall, by name or by looking at one of its shops |
+| `/ah mall list` | List your malls |
 | `/ah reload` | Reload the configuration (admin) |
 
 Item names use Minecraft material IDs without the `minecraft:` prefix. Tab completion suggests valid item IDs.
@@ -46,8 +72,9 @@ Clicking a marketplace entry teleports the player to the shop (can be disabled w
 | `lgamarket.use` | everyone | Open the marketplace |
 | `lgamarket.publish` | everyone | Publish or unpublish your own shops |
 | `lgamarket.teleport` | everyone | Teleport from the marketplace to a shop |
+| `lgamarket.mall` | everyone | Build and manage your own malls, view your shop counts |
 | `lgamarket.bypass-fee` | nobody | Pay no fees |
-| `lgamarket.admin` | OP | Manage other players' shops and reload the config |
+| `lgamarket.admin` | OP | Manage other players' shops and malls, view their shop counts, and reload the config |
 
 ## Compatibility with QSFindItemAddOn
 

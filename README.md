@@ -27,14 +27,15 @@ when a player buys an item from a published selling shop, not to buying shops. P
 
 | Command | Description |
 |---|---|
-| `/ah` | Open the marketplace (aliases: `/market`, `/auctionhouse`) |
-| `/ah search <term>` | Search by item, item name, or owner |
+| `/ah` | Open the entire marketplace (aliases: `/market`, `/auctionhouse`) |
+| `/ah <minecraft-item>` | Show only shops trading that exact item, e.g. `/ah dirt` or `/ah diamond` |
 | `/ah mine` | View your published shops |
 | `/ah publish` | Publish the shop you are looking at |
 | `/ah unpublish` | Remove the shop from the marketplace (the shop itself remains) |
 | `/ah info` | Show the current fees |
 | `/ah reload` | Reload the configuration (admin) |
 
+Item names use Minecraft material IDs without the `minecraft:` prefix. Tab completion suggests valid item IDs.
 Clicking a marketplace entry teleports the player to the shop (can be disabled with
 `market.teleport-enabled`).
 

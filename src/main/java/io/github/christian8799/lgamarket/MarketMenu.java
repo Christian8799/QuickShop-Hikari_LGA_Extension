@@ -32,7 +32,7 @@ import java.util.Locale;
 import java.util.UUID;
 
 /**
- * The central chest-style marketplace GUI. It only displays published shops and supports pagination, search, and teleportation.
+ * The central chest-style marketplace GUI. It only displays published shops and supports item filtering, pagination, and teleportation.
  */
 @SuppressWarnings("rawtypes")
 public final class MarketMenu implements Listener {
@@ -42,8 +42,8 @@ public final class MarketMenu implements Listener {
   private static final int SLOT_INFO = 49;
   private static final int SLOT_NEXT = 53;
 
-  /** Search filter: text (item/owner) and/or owner UUID. */
-  public record Filter(String text, UUID owner) {
+  /** Filter by an exact item type and/or shop owner. */
+  public record Filter(Material item, UUID owner) {
 
     public static final Filter NONE = new Filter(null, null);
   }
@@ -82,7 +82,7 @@ public final class MarketMenu implements Listener {
 
     final List<Shop> shops = collect(filter);
     if(shops.isEmpty()) {
-      plugin.send(player, filter.text() == null && filter.owner() == null ? "market-empty" : "search-empty");
+      plugin.send(player, filter.item() == null && filter.owner() == null ? "market-empty" : "search-empty");
       return;
     }
 
@@ -109,7 +109,7 @@ public final class MarketMenu implements Listener {
       inventory.setItem(SLOT_NEXT, button(Material.ARROW, "<yellow>Next Page"));
     }
     inventory.setItem(SLOT_INFO, button(Material.BOOK, "<gold>" + shops.size() + " Shops",
-                                        plugin.settings().teleportEnabled() ? "<gray>Click an entry to teleport to the shop" : "<gray>Search with /ah search <term>"));
+                                        plugin.settings().teleportEnabled() ? "<gray>Click an entry to teleport to the shop" : "<gray>Browse published shops"));
     player.openInventory(inventory);
   }
 
@@ -150,17 +150,7 @@ public final class MarketMenu implements Listener {
     if(filter.owner() != null && !filter.owner().equals(shop.getOwner().getUniqueId())) {
       return false;
     }
-    if(filter.text() == null) {
-      return true;
-    }
-    final ItemStack item = shop.getItem();
-    final StringBuilder haystack = new StringBuilder(item.getType().name().toLowerCase(Locale.ROOT).replace('_', ' '));
-    final ItemMeta meta = item.getItemMeta();
-    if(meta != null && meta.hasDisplayName() && meta.displayName() != null) {
-      haystack.append(' ').append(PlainTextComponentSerializer.plainText().serialize(meta.displayName()).toLowerCase(Locale.ROOT));
-    }
-    haystack.append(' ').append(shop.getOwner().getDisplay().toLowerCase(Locale.ROOT));
-    return haystack.toString().contains(filter.text().toLowerCase(Locale.ROOT));
+    return filter.item() == null || filter.item() == shop.getItem().getType();
   }
 
   private ItemStack icon(final Shop shop) {
@@ -278,7 +268,7 @@ public final class MarketMenu implements Listener {
     plugin.send(player, "teleporting");
   }
 
-  /** Sucht einen begehbaren Space neben oder auf dem Shop-Block. */
+  /** Find a walkable space beside or above the shop block. */
   private static Location safeLocation(final Block shopBlock) {
 
     if(shopBlock.getWorld() == null) {

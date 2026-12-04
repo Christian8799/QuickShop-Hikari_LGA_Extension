@@ -9,9 +9,9 @@ depend:
 
 commands:
   ah:
-    description: Open the public marketplace
+    description: Open the public marketplace or filter it by item
     aliases: [market, auctionhouse]
-    usage: /<command> [search <term>|mine|publish|unpublish|info|reload]
+    usage: /<command> [<minecraft-item>|mine|publish|unpublish|info|reload]
 
 permissions:
   lgamarket.use:

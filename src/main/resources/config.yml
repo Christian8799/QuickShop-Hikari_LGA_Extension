@@ -34,6 +34,46 @@ mall:
   # Maximum malls per player (0 = unlimited)
   max-per-player: 1
 
+# Licenses and subscriptions (/ah license). The plans themselves live in plans.yml and can be edited in game
+# with /ah license admin.
+#
+# When enabled, publishing a shop needs a free publish slot instead of the publish.max-per-player limit:
+#   slots = base-publish-slots + all active licenses + the active subscription
+# A subscription can also raise the mall limits above the mall.* values and override the sale percentage.
+license:
+  # false = nobody needs a license, the old publish.max-per-player limit applies
+  enabled: false
+  # Publish slots everyone gets without buying anything
+  base-publish-slots: 0
+  # true = only players with an active subscription that grants malls may create malls
+  malls-require-subscription: false
+  # If a player has more published shops than slots (a license expired), excess shops stay listed for this long,
+  # then the most recently published ones are unpublished. 0 = unpublish immediately.
+  grace-period: 3d
+  # Warn players on login when a subscription without auto-renew ends within this time
+  expiry-warning: 3d
+  # New subscriptions renew automatically (players can switch it off in the menu)
+  auto-renew-default: true
+  # Upgrading to a higher-priority subscription credits the unused part of the old one
+  prorate-upgrades: true
+  # Currency used for plan purchases (empty = the economy's default currency)
+  currency: ""
+  gui-title: "<dark_green>Licenses <gray>(<page>/<pages>)"
+  editor-title: "<dark_red>Plan editor"
+  # Lore of plan items. Placeholders: <name> <price> <duration> <slots> <malls> <shops-per-mall> <distance> <sale-percent>
+  lore:
+    license:
+      - "<gray>Price: <gold><price>"
+      - "<gray>Valid: <white><duration>"
+      - "<gray>Publish slots: <white><slots>"
+    subscription:
+      - "<gray>Price: <gold><price> <gray>per <white><duration>"
+      - "<gray>Publish slots: <white><slots>"
+      - "<gray>Malls: <white><malls>"
+      - "<gray>Shops per mall: <white><shops-per-mall>"
+      - "<gray>Mall distance: <white><distance> blocks"
+      - "<gray>Marketplace sale fee: <white><sale-percent>"
+
 # Log every deducted percentage fee to the console
 log-fees: false
 
@@ -100,3 +140,56 @@ messages:
   mall-list-empty: "<yellow>You do not own any malls."
   reload-ok: "<green>Configuration reloaded."
   reload-failed: "<red>Invalid configuration. Previous settings remain active. See the console for details."
+  info-license: "Publishing needs a free publish slot. Get one with <white>/ah license</white>."
+  no-license: "<red>You have no free publish slot (<used>/<slots>). Buy a license or subscription with <white>/ah license</white>."
+  mall-requires-subscription: "<red>Malls need a subscription. See <white>/ah license</white>."
+  license-disabled: "<red>The license system is disabled."
+  license-usage: "Usage: <white>/ah license [status|admin|grant <player> <plan> [duration]|revoke <player> <plan>|info <player>]"
+  plan-not-found: "<red>There is no plan with the id <white><id></white>."
+  license-granted: "<green>Gave <white><plan></white> to <white><player></white>."
+  license-revoked: "<green>Removed <white><id></white> from <white><player></white>."
+  license-revoke-none: "<yellow><player> has no <id>."
+  status-header: "<gold>Licenses of <white><player>"
+  gui-status-title: "<gold>Your status"
+  gui-status-slots: "<gray>Publish slots: <white><used>/<total>"
+  gui-status-subscription: "<gray>Subscription: <white><plan> <gray>(<time> left, auto-renew <renew>)"
+  gui-status-no-subscription: "<gray>Subscription: <white>none"
+  gui-status-licenses: "<gray>Licenses: <white><count>"
+  gui-status-malls: "<gray>Malls: <white><malls> <gray>| shops per mall: <white><shops> <gray>| distance: <white><distance>"
+  gui-status-grace: "<red>Too many published shops! The newest are unpublished in <time>."
+  gui-confirm-title: "<dark_green>Confirm purchase"
+  gui-confirm-yes: "<green>Buy for <price>"
+  gui-confirm-no: "<red>Cancel"
+  plan-owned: "<green>You own: <white><count>"
+  plan-active: "<green>Active (<time> left)"
+  plan-upgrade: "<aqua>Upgrade: the unused part of your current plan is credited."
+  plan-no-downgrade: "<red>You already have a better subscription."
+  plan-limit-reached: "<red>You cannot hold more of this."
+  plan-locked: "<red>You may not buy this."
+  plan-click-buy: "<yellow>Click to buy"
+  license-purchased: "<green>You bought <white><plan></white> for <white><price></white>."
+  sub-purchased: "<green>You subscribed to <white><plan></white> for <white><price></white>. <gray>(<time>)"
+  purchase-unavailable: "<red>This plan is not available."
+  purchase-limit: "<red>You can hold at most <max> of this license."
+  purchase-already-subscribed: "<yellow>You already have <white><plan></white>."
+  purchase-upgrade-only: "<red>You can only switch to a higher plan while your subscription is active."
+  purchase-insufficient: "<red>You do not have enough money. It costs <price>."
+  license-expired: "<yellow>Your license <white><plan></white> has expired."
+  sub-renewed: "<green>Your subscription <white><plan></white> was renewed for <white><price></white>."
+  sub-renew-failed: "<red>Renewing <white><plan></white> failed (<price>). Your subscription ended."
+  sub-expired: "<yellow>Your subscription <white><plan></white> has ended."
+  sub-expiring: "<yellow>Your subscription <white><plan></white> ends in <white><time></white> and does not renew automatically."
+  slots-grace: "<red><count> of your published shops no longer have a slot. They stay listed for <time>, then the newest are unpublished. Get a license with /ah license."
+  slots-unpublished: "<red><count> published shops were unpublished because you have no free slots."
+  prompt-cancel-hint: "<gray>Type <white>cancel</white> to abort."
+  prompt-cancelled: "<yellow>Cancelled."
+  editor-prompt-name: "<yellow>Type the new name (MiniMessage allowed, e.g. <gold>Premium)."
+  editor-prompt-description: "<yellow>Type the description. Separate lines with <white>|</white>, or <white>none</white> to clear."
+  editor-prompt-value: "<yellow>Type the new value."
+  editor-prompt-id: "<yellow>Type an id for the new plan (a-z, 0-9, - and _, 2-32 characters)."
+  editor-invalid-value: "<red>Invalid value: <reason>"
+  editor-id-invalid: "<red>Invalid id. Use 2-32 characters: a-z, 0-9, - and _."
+  editor-id-taken: "<red>A plan with the id <white><id></white> already exists."
+  editor-created: "<green>Plan <white><id></white> created. It is disabled until you enable it."
+  editor-deleted: "<green>Plan <white><id></white> deleted."
+  editor-icon-hint: "<yellow>Pick up an item and click here with it to use it as the icon."

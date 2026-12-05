@@ -1,0 +1,82 @@
+# LGAMarket plans (licenses and subscriptions).
+# Edit this file and run /ah reload, or use the in-game editor: /ah license admin
+# Plans only matter when license.enabled is true in config.yml.
+#
+# kind: LICENSE       a single publishing license; buying it again stacks another one
+# kind: SUBSCRIPTION  a recurring plan; a player has one at a time, a higher priority is an upgrade
+#
+# Fields:
+#   name, description   MiniMessage text shown in the menus
+#   icon                any item name, e.g. PAPER or GOLD_INGOT
+#   enabled             false hides the plan from players
+#   price               what the plan costs (a subscription: per period)
+#   duration            30d, 12h, 1d12h ... or "permanent" (licenses only). For subscriptions this is one billing period.
+#   publish-slots       how many shops it lets the player publish; -1 = unlimited
+#   max-per-player      (LICENSE) how many of it one player may hold at once; 0 = unlimited
+#   malls               (SUBSCRIPTION) malls the player may own; 0 = no change, -1 = unlimited
+#   shops-per-mall      (SUBSCRIPTION) shops per mall; 0 = no change, -1 = unlimited
+#   mall-distance       (SUBSCRIPTION) max distance in blocks between the chests of one mall; 0 = no change
+#   sale-percentage     (SUBSCRIPTION, optional) marketplace sale fee for holders; leave out to use the global value
+#   priority            sort order in menus; a subscription with a higher priority is an upgrade
+#   permission          permission needed to buy it; empty = none
+plans:
+  single-shop:
+    kind: LICENSE
+    name: "<gold>Shop License"
+    description:
+      - "<gray>Lets you publish one more shop"
+      - "<gray>in the marketplace."
+    icon: PAPER
+    enabled: true
+    price: 50000
+    duration: permanent
+    publish-slots: 1
+    max-per-player: 0
+    priority: 0
+    permission: ""
+  starter-mall:
+    kind: SUBSCRIPTION
+    name: "<green>Starter Mall"
+    description:
+      - "<gray>A small mall for your first shops."
+    icon: CHEST
+    enabled: true
+    price: 5000
+    duration: 30d
+    publish-slots: 3
+    malls: 1
+    shops-per-mall: 5
+    mall-distance: 30
+    priority: 10
+    permission: ""
+  business-mall:
+    kind: SUBSCRIPTION
+    name: "<aqua>Business Mall"
+    description:
+      - "<gray>More malls, more shops."
+    icon: ENDER_CHEST
+    enabled: true
+    price: 15000
+    duration: 30d
+    publish-slots: 10
+    malls: 2
+    shops-per-mall: 10
+    mall-distance: 60
+    priority: 20
+    permission: ""
+  tycoon-mall:
+    kind: SUBSCRIPTION
+    name: "<light_purple>Tycoon Mall"
+    description:
+      - "<gray>The big one, with a reduced sale fee."
+    icon: NETHER_STAR
+    enabled: true
+    price: 40000
+    duration: 30d
+    publish-slots: 30
+    malls: 5
+    shops-per-mall: 20
+    mall-distance: 100
+    sale-percentage: 2
+    priority: 30
+    permission: ""

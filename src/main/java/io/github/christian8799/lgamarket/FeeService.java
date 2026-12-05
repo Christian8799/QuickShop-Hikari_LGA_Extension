@@ -53,6 +53,30 @@ public final class FeeService {
     return org.bukkit.Bukkit.getWorlds().isEmpty() ? "world" : org.bukkit.Bukkit.getWorlds().get(0).getName();
   }
 
+  /** Balance and withdrawal for plan purchases (works for offline players too). */
+  public Result chargePlayer(final java.util.UUID id, final String name, final BigDecimal amount) {
+
+    if(amount.signum() <= 0) {
+      return Result.OK;
+    }
+    final EconomyProvider provider = provider();
+    if(provider == null) {
+      return Result.ECONOMY_UNAVAILABLE;
+    }
+    final QUser payer = com.ghostchu.quickshop.obj.QUserImpl.createFullFilled(id, name, true);
+    final String world = defaultWorld();
+    final String currency = plugin.settings().license().currency();
+    try {
+      if(provider.balance(payer, world, currency).compareTo(amount) < 0) {
+        return Result.INSUFFICIENT;
+      }
+      return provider.withdraw(payer, world, currency, amount) ? Result.OK : Result.FAILED;
+    } catch(final RuntimeException ex) {
+      plugin.getLogger().log(Level.SEVERE, "Could not charge " + name + " for a plan purchase", ex);
+      return Result.FAILED;
+    }
+  }
+
   /** Charges the one-time publishing fee to the shop owner. */
   public Result chargePublishFee(final Shop shop) {
 
@@ -82,14 +106,18 @@ public final class FeeService {
   public BigDecimal chargeSaleFee(final Shop shop, final BigDecimal saleAmount) {
 
     final Settings settings = plugin.settings();
-    if(!settings.feeMode().hasPercentage() || settings.percentage().signum() == 0) {
+    if(!settings.feeMode().hasPercentage()) {
       return BigDecimal.ZERO;
     }
     final QUser owner = shop.getOwner();
     if(!owner.isRealPlayer()) {
       return BigDecimal.ZERO;
     }
-    final BigDecimal fee = saleAmount.multiply(settings.percentage()).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+    final BigDecimal percentage = plugin.licenses().salePercentage(owner.getUniqueId());
+    if(percentage.signum() == 0) {
+      return BigDecimal.ZERO;
+    }
+    final BigDecimal fee = saleAmount.multiply(percentage).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
     if(fee.signum() <= 0) {
       return BigDecimal.ZERO;
     }

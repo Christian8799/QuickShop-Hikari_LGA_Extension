@@ -127,6 +127,10 @@ public final class MallCommand {
       plugin.send(player, "mall-shop-in-mall");
       return;
     }
+    if(!plugin.licenses().canCreateMall(ownerId)) {
+      plugin.send(player, "mall-requires-subscription");
+      return;
+    }
     final int maxMalls = plugin.mallService().maxMallsPerPlayer(ownerId);
     if(maxMalls > 0 && plugin.malls().ownedBy(ownerId).size() >= maxMalls) {
       plugin.send(player, "mall-limit-reached", Placeholder.unparsed("max", String.valueOf(maxMalls)));

@@ -11,7 +11,7 @@ commands:
   ah:
     description: Open the public marketplace or filter it by item
     aliases: [market, auctionhouse]
-    usage: /<command> [<minecraft-item>|mine|publish|unpublish|info|mall|shops|reload]
+    usage: /<command> [<minecraft-item>|mine|publish|unpublish|info|mall|shops|license|reload]
 
 permissions:
   lgamarket.use:
@@ -26,9 +26,12 @@ permissions:
   lgamarket.mall:
     description: Build and manage your own malls and view your shop counts
     default: true
+  lgamarket.license:
+    description: Buy and manage your own licenses and subscriptions
+    default: true
   lgamarket.bypass-fee:
-    description: Exempt from publishing and sales fees
+    description: Exempt from publishing and sales fees and needs no publish slot
     default: false
   lgamarket.admin:
-    description: Publish/unpublish other players' shops, manage other players' malls, view their shop counts, and reload the config
+    description: Publish/unpublish other players' shops, manage other players' malls, view their shop counts, edit plans, grant/revoke licenses, and reload the config
     default: op

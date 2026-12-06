@@ -26,7 +26,7 @@ when a player buys an item from a published selling shop, not to buying shops. P
 ## Shop counting and malls
 
 Every QuickShop shop is either a **single shop** (counted on its own) or part of exactly one **mall**. A mall is a
-named group of shop chests owned by one player; this is the groundwork for a later shop/mall license system.
+named group of shop chests owned by one player. Subscriptions (see below) raise these limits.
 
 Rules (`config.yml` → `mall`):
 
@@ -37,9 +37,56 @@ Rules (`config.yml` → `mall`):
 - Removing the last chest of a mall (or deleting the shop) dissolves the mall. Deleting a mall keeps its shops.
 - Malls are stored in `malls.yml`.
 
-`MallService` is the single place a license system hooks into: `maxShopsPerMall`, `maxMallsPerPlayer`, and
-`maxDistance` currently return the config values for everyone, and `count` returns single shops, malls, and mall shops
-per player.
+`MallService` is the single place the limits come from: `maxShopsPerMall`, `maxMallsPerPlayer`, and `maxDistance`
+return the config values, raised by the player's active subscription when licenses are enabled. `count` returns single
+shops, malls, and mall shops per player.
+
+## Licenses and subscriptions
+
+Off by default (`license.enabled: false`, nothing changes until you turn it on). When enabled, publishing a shop needs a
+free **publish slot** instead of the `publish.max-per-player` limit.
+
+| | Single license | Subscription |
+|---|---|---|
+| Idea | One publish slot, usually expensive | A recurring plan that grants several slots and bigger malls |
+| Duration | Permanent or timed (`duration`) | One billing period (e.g. `30d`), renews automatically if the player wants |
+| Stacking | Buy it again for another slot (`max-per-player` caps it) | One at a time; switching to a higher `priority` is an upgrade |
+| Grants | `publish-slots` | `publish-slots`, `malls`, `shops-per-mall`, `mall-distance`, optional own `sale-percentage` |
+
+How the numbers combine:
+
+- **Publish slots** = `license.base-publish-slots` + all active licenses + the active subscription. A published shop uses
+  one slot; shops published by players with `lgamarket.bypass-fee` (or by an admin for someone else) use none.
+- **Mall limits** = the `mall.*` value, raised to the subscription's value if that is higher. With
+  `license.malls-require-subscription: true`, only subscribers whose plan grants malls can create malls.
+- **Sale fee** = the subscription's `sale-percentage` if it has one, otherwise `publish.sale-percentage`.
+- In plan files, `0` means "nothing granted / no change" and `-1` means unlimited.
+
+When a license or subscription ends and a player has more published shops than slots, the excess stays listed for
+`license.grace-period`, then the most recently published shops are unpublished. The player is told on login if they
+were offline. Upgrading credits the unused part of the old subscription (`license.prorate-upgrades`). Subscription
+renewals and purchases are withdrawn from the player's balance (a money sink, like fees).
+
+**Before you enable this on a running server:** with `base-publish-slots: 0`, every already published shop is over the
+limit and enters the grace period. Raise `base-publish-slots` first if you want to keep them.
+
+### Plans
+
+Plans live in `plans.yml` (`single-shop`, `starter-mall`, `business-mall`, `tycoon-mall` are included as examples).
+Edit the file and run `/ah reload`, or use the in-game editor. Prices, names, descriptions, icons, durations, slots,
+mall limits, permissions, and the lore shown in the menus (`license.lore` in `config.yml`) are all configurable, and so
+are all messages.
+
+### In-game plan editor (`/ah license admin`)
+
+- **List:** click a plan to edit it; create a new license or subscription (new plans start disabled); delete a plan.
+- **Number fields:** left/right click = +/- step, shift = x10, **Q** = type an exact value in chat.
+- **Text fields** (name, description, permission): click, then type in chat. `cancel` aborts.
+- **Icon:** click the icon slot with an item on your cursor.
+- Edits apply immediately, also to players who already hold the plan, and are saved to `plans.yml`. Saving through the
+  editor rewrites the file, so keep comments you care about in a backup.
+
+Players buy plans in `/ah license` (confirmation step, status book, auto-renew toggle).
 
 ## Commands
 
@@ -59,7 +106,13 @@ per player.
 | `/ah mall delete <name>` | Dissolve a mall (its shops stay as single shops) |
 | `/ah mall info [name]` | Show a mall, by name or by looking at one of its shops |
 | `/ah mall list` | List your malls |
-| `/ah reload` | Reload the configuration (admin) |
+| `/ah license` | Open the license and subscription shop (alias: `/ah plans`) |
+| `/ah license status` | Show your slots, subscription, and mall limits |
+| `/ah license admin` | Open the plan editor (admin) |
+| `/ah license grant <player> <plan> [duration]` | Give a plan without charging, e.g. `30d` or `permanent` (admin) |
+| `/ah license revoke <player> <plan>` | Remove one unit of a license or the subscription (admin) |
+| `/ah license info <player>` | Show another player's status (admin) |
+| `/ah reload` | Reload `config.yml` and `plans.yml` (admin) |
 
 Item names use Minecraft material IDs without the `minecraft:` prefix. Tab completion suggests valid item IDs.
 Clicking a marketplace entry teleports the player to the shop (can be disabled with
@@ -73,8 +126,11 @@ Clicking a marketplace entry teleports the player to the shop (can be disabled w
 | `lgamarket.publish` | everyone | Publish or unpublish your own shops |
 | `lgamarket.teleport` | everyone | Teleport from the marketplace to a shop |
 | `lgamarket.mall` | everyone | Build and manage your own malls, view your shop counts |
-| `lgamarket.bypass-fee` | nobody | Pay no fees |
-| `lgamarket.admin` | OP | Manage other players' shops and malls, view their shop counts, and reload the config |
+| `lgamarket.license` | everyone | Buy and manage your own licenses and subscriptions |
+| `lgamarket.bypass-fee` | nobody | Pay no fees and need no publish slot |
+| `lgamarket.admin` | OP | Manage other players' shops and malls, view their shop counts, edit plans, grant/revoke licenses, and reload the config |
+
+A plan can also require its own permission (`permission` in `plans.yml`) to be bought.
 
 ## Compatibility with QSFindItemAddOn
 

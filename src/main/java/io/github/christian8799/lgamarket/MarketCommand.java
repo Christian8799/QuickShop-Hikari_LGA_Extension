@@ -24,15 +24,17 @@ import java.util.UUID;
 @SuppressWarnings("rawtypes")
 public final class MarketCommand implements CommandExecutor, TabCompleter {
 
-  private static final List<String> SUBCOMMANDS = List.of("mine", "publish", "unpublish", "info", "mall", "shops", "reload");
+  private static final List<String> SUBCOMMANDS = List.of("mine", "publish", "unpublish", "info", "mall", "shops", "license", "reload");
 
   private final LgaMarketPlugin plugin;
   private final MallCommand mallCommand;
+  private final LicenseCommand licenseCommand;
 
   public MarketCommand(final LgaMarketPlugin plugin) {
 
     this.plugin = plugin;
     this.mallCommand = new MallCommand(plugin);
+    this.licenseCommand = new LicenseCommand(plugin);
   }
 
   @Override
@@ -55,6 +57,10 @@ public final class MarketCommand implements CommandExecutor, TabCompleter {
     }
     if(sub.equals("shops")) {
       mallCommand.shops(sender, args);
+      return true;
+    }
+    if(sub.equals("license") || sub.equals("plans")) {
+      licenseCommand.handle(sender, args);
       return true;
     }
     if(!(sender instanceof final Player player)) {
@@ -124,14 +130,22 @@ public final class MarketCommand implements CommandExecutor, TabCompleter {
       plugin.send(player, "already-published");
       return;
     }
-    final int max = plugin.settings().maxPublishedPerPlayer();
-    if(max > 0 && !admin && plugin.countPublishedBy(ownerId) >= max) {
-      plugin.send(player, "limit-reached", Placeholder.unparsed("max", String.valueOf(max)));
-      return;
-    }
-
-    // Admins publishing shops owned by others and players with the bypass permission pay no fees.
+    // Admins publishing shops owned by others and players with the bypass permission pay no fees and use no slot.
     final boolean exempt = player.hasPermission("lgamarket.bypass-fee") || !isOwner;
+    if(plugin.licenses().enabled()) {
+      if(!exempt && !plugin.licenses().hasFreeSlot(ownerId)) {
+        final int slots = plugin.licenses().entitlements(ownerId).publishSlots();
+        plugin.send(player, "no-license", Placeholder.unparsed("used", String.valueOf(plugin.licenses().usedSlots(ownerId))),
+                    Placeholder.unparsed("slots", String.valueOf(slots)));
+        return;
+      }
+    } else {
+      final int max = plugin.settings().maxPublishedPerPlayer();
+      if(max > 0 && !admin && plugin.countPublishedBy(ownerId) >= max) {
+        plugin.send(player, "limit-reached", Placeholder.unparsed("max", String.valueOf(max)));
+        return;
+      }
+    }
     final Settings settings = plugin.settings();
     boolean paid = false;
     if(!exempt && settings.feeMode().hasOneTime() && settings.oneTimeFee().signum() > 0) {
@@ -160,8 +174,9 @@ public final class MarketCommand implements CommandExecutor, TabCompleter {
     } else {
       plugin.send(player, "published-free");
     }
-    if(!exempt && settings.feeMode().hasPercentage() && settings.percentage().signum() > 0) {
-      plugin.send(player, "sale-fee-hint", Placeholder.unparsed("percent", settings.percentage().stripTrailingZeros().toPlainString()));
+    final java.math.BigDecimal percentage = plugin.licenses().salePercentage(ownerId);
+    if(!exempt && settings.feeMode().hasPercentage() && percentage.signum() > 0) {
+      plugin.send(player, "sale-fee-hint", Placeholder.unparsed("percent", percentage.stripTrailingZeros().toPlainString()));
     }
   }
 
@@ -195,6 +210,9 @@ public final class MarketCommand implements CommandExecutor, TabCompleter {
     plugin.send(sender, "info-header");
     final boolean oneTime = settings.feeMode().hasOneTime() && settings.oneTimeFee().signum() > 0;
     final boolean percentage = settings.feeMode().hasPercentage() && settings.percentage().signum() > 0;
+    if(plugin.licenses().enabled()) {
+      plugin.send(sender, "info-license");
+    }
     if(!oneTime && !percentage) {
       plugin.send(sender, "info-free");
       return;
@@ -213,6 +231,9 @@ public final class MarketCommand implements CommandExecutor, TabCompleter {
 
     if(args.length >= 2) {
       final String first = args[0].toLowerCase(Locale.ROOT);
+      if(first.equals("license") || first.equals("plans")) {
+        return licenseCommand.tabComplete(sender, args);
+      }
       return first.equals("mall") || first.equals("shops") ? mallCommand.tabComplete(sender, args) : List.of();
     }
     final String prefix = args[0].toLowerCase(Locale.ROOT);

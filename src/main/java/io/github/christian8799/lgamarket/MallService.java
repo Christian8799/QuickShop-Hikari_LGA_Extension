@@ -14,7 +14,7 @@ import java.util.UUID;
  * <p>
  * Every QuickShop shop is either a single shop (counted on its own) or part of exactly one mall.
  * The limit methods ({@link #maxShopsPerMall}, {@link #maxMallsPerPlayer}, {@link #maxDistance}) are the single
- * place a future shop/mall license system hooks into: for now they return the config values for everyone.
+ * place a future shop/mall license system hooks into: they return the config values, raised by the player's active subscription when licenses are enabled.
  */
 @SuppressWarnings("rawtypes")
 public final class MallService {
@@ -40,19 +40,19 @@ public final class MallService {
   /** Maximum number of shop chests in one mall owned by this player (0 = unlimited). */
   public int maxShopsPerMall(final UUID owner) {
 
-    return plugin.settings().mall().maxShops();
+    return plugin.licenses().maxShopsPerMall(owner);
   }
 
   /** Maximum number of malls this player may own (0 = unlimited). */
   public int maxMallsPerPlayer(final UUID owner) {
 
-    return plugin.settings().mall().maxMallsPerPlayer();
+    return plugin.licenses().maxMallsPerPlayer(owner);
   }
 
   /** Maximum distance in blocks between the shop chests of one mall. */
   public double maxDistance(final UUID owner) {
 
-    return plugin.settings().mall().maxDistance();
+    return plugin.licenses().maxMallDistance(owner);
   }
 
   /** Counts the shops of a player. A shop only counts toward a mall if the mall belongs to the same player. */

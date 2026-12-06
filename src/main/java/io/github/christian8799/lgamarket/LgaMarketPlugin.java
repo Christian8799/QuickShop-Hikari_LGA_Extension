@@ -26,6 +26,12 @@ public final class LgaMarketPlugin extends JavaPlugin {
   private FeeService fees;
   private MarketMenu menu;
   private MallService mallService;
+  private PlanRegistry plans;
+  private LicenseStorage licenseStorage;
+  private LicenseService licenses;
+  private LicenseMenu licenseMenu;
+  private PlanEditorMenu planEditor;
+  private ChatPrompts prompts;
 
   @Override
   public void onEnable() {
@@ -46,9 +52,22 @@ public final class LgaMarketPlugin extends JavaPlugin {
     fees = new FeeService(this);
     menu = new MarketMenu(this);
     mallService = new MallService(this);
+    plans = new PlanRegistry(this);
+    plans.load();
+    licenseStorage = new LicenseStorage(this);
+    licenseStorage.load();
+    licenses = new LicenseService(this);
+    licenseMenu = new LicenseMenu(this);
+    planEditor = new PlanEditorMenu(this);
+    prompts = new ChatPrompts(this);
 
     getServer().getPluginManager().registerEvents(menu, this);
     getServer().getPluginManager().registerEvents(new ShopListener(this), this);
+    getServer().getPluginManager().registerEvents(licenseMenu, this);
+    getServer().getPluginManager().registerEvents(planEditor, this);
+    getServer().getPluginManager().registerEvents(prompts, this);
+    getServer().getPluginManager().registerEvents(new LicenseListener(this), this);
+    getServer().getScheduler().runTaskTimer(this, licenses::tick, 20L * 30, 20L * 60);
 
     final PluginCommand command = getCommand("ah");
     if(command != null) {
@@ -56,7 +75,8 @@ public final class LgaMarketPlugin extends JavaPlugin {
       command.setExecutor(executor);
       command.setTabCompleter(executor);
     }
-    getLogger().info("LGAMarket enabled, " + storage.all().size() + " published shops and " + malls.all().size() + " malls loaded.");
+    getLogger().info("LGAMarket enabled, " + storage.all().size() + " published shops, " + malls.all().size() + " malls and "
+                     + plans.all().size() + " plans loaded (licenses " + (settings.license().enabled() ? "enabled" : "disabled") + ").");
   }
 
   @Override
@@ -68,6 +88,12 @@ public final class LgaMarketPlugin extends JavaPlugin {
     if(malls != null) {
       malls.saveNow();
     }
+    if(plans != null) {
+      plans.saveNow();
+    }
+    if(licenseStorage != null) {
+      licenseStorage.saveNow();
+    }
   }
 
   /** Reloads config.yml. Previous settings remain active if loading fails. */
@@ -76,6 +102,7 @@ public final class LgaMarketPlugin extends JavaPlugin {
     try {
       reloadConfig();
       settings = Settings.load(getConfig());
+      plans.load();
       return true;
     } catch(final RuntimeException ex) {
       getLogger().log(Level.WARNING, "Could not reload config.yml", ex);
@@ -107,6 +134,13 @@ public final class LgaMarketPlugin extends JavaPlugin {
     to.sendMessage(message(key, resolvers));
   }
 
+  /** Like message(), but without the chat prefix and without italics: for menu text. */
+  public Component text(final String key, final TagResolver... resolvers) {
+
+    return MiniMessage.miniMessage().deserialize(settings.messages().getOrDefault(key, key), resolvers)
+                      .decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC, false);
+  }
+
   public Settings settings() {
 
     return settings;
@@ -135,5 +169,35 @@ public final class LgaMarketPlugin extends JavaPlugin {
   public MarketMenu menu() {
 
     return menu;
+  }
+
+  public PlanRegistry plans() {
+
+    return plans;
+  }
+
+  public LicenseStorage licenseStorage() {
+
+    return licenseStorage;
+  }
+
+  public LicenseService licenses() {
+
+    return licenses;
+  }
+
+  public LicenseMenu licenseMenu() {
+
+    return licenseMenu;
+  }
+
+  public PlanEditorMenu planEditor() {
+
+    return planEditor;
+  }
+
+  public ChatPrompts prompts() {
+
+    return prompts;
   }
 }

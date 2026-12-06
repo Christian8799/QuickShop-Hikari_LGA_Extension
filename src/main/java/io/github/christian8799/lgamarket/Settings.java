@@ -15,7 +15,7 @@ import java.util.Set;
  */
 public record Settings(FeeMode feeMode, BigDecimal oneTimeFee, BigDecimal percentage, int maxPublishedPerPlayer,
                        boolean hideOutOfStock, boolean teleportEnabled, boolean logFees, String guiTitle,
-                       MallSettings mall, Map<String, String> messages) {
+                       MallSettings mall, LicenseSettings license, Map<String, String> messages) {
 
   public enum FeeMode {
     ONE_TIME, PERCENTAGE, BOTH;
@@ -33,6 +33,15 @@ public record Settings(FeeMode feeMode, BigDecimal oneTimeFee, BigDecimal percen
 
   /** Mall rules. maxShops and maxMallsPerPlayer: 0 = unlimited. */
   public record MallSettings(boolean enabled, double maxDistance, int maxShops, int maxMallsPerPlayer) {}
+
+  /**
+   * License and subscription settings. Durations are in milliseconds (0 = none).
+   * loreLicense / loreSubscription are MiniMessage templates for plan items in the menus.
+   */
+  public record LicenseSettings(boolean enabled, int basePublishSlots, long graceMillis, long expiryWarningMillis,
+                                boolean autoRenewDefault, boolean prorateUpgrades, boolean mallsRequireSubscription, String currency,
+                                String guiTitle,
+                                String editorTitle, java.util.List<String> loreLicense, java.util.List<String> loreSubscription) {}
 
   public static Settings load(final ConfigurationSection config) {
 
@@ -57,6 +66,18 @@ public record Settings(FeeMode feeMode, BigDecimal oneTimeFee, BigDecimal percen
                                                Math.max(0, config.getInt("mall.max-shops", 10)),
                                                Math.max(0, config.getInt("mall.max-per-player", 1)));
 
+    final LicenseSettings license = new LicenseSettings(config.getBoolean("license.enabled", false),
+                                                        Math.max(0, config.getInt("license.base-publish-slots", 0)),
+                                                        duration(config, "license.grace-period", "3d"),
+                                                        duration(config, "license.expiry-warning", "3d"),
+                                                        config.getBoolean("license.auto-renew-default", true),
+                                                        config.getBoolean("license.prorate-upgrades", true),
+                                                        config.getBoolean("license.malls-require-subscription", false),
+                                                        blankToNull(config.getString("license.currency", "")),
+                                                        config.getString("license.gui-title", "<dark_green>Licenses <gray>(<page>/<pages>)"),
+                                                        config.getString("license.editor-title", "<dark_red>Plan editor"),
+                                                        java.util.List.copyOf(config.getStringList("license.lore.license")),
+                                                        java.util.List.copyOf(config.getStringList("license.lore.subscription")));
     final Set<String> keys = new LinkedHashSet<>();
     final ConfigurationSection actual = config.getConfigurationSection("messages");
     if(actual != null) {
@@ -82,7 +103,21 @@ public record Settings(FeeMode feeMode, BigDecimal oneTimeFee, BigDecimal percen
                         config.getBoolean("market.teleport-enabled", true),
                         config.getBoolean("log-fees", false),
                         config.getString("gui-title", "<dark_green>Marktplatz <gray>(<page>/<pages>)"),
-                        mall, Map.copyOf(messages));
+                        mall, license, Map.copyOf(messages));
+  }
+
+  private static long duration(final ConfigurationSection config, final String key, final String fallback) {
+
+    try {
+      return Durations.parse(config.getString(key, fallback));
+    } catch(final IllegalArgumentException ex) {
+      throw new IllegalArgumentException(key + ": " + ex.getMessage(), ex);
+    }
+  }
+
+  private static String blankToNull(final String value) {
+
+    return value == null || value.isBlank() ? null : value.trim();
   }
 
   private static BigDecimal amount(final ConfigurationSection config, final String key, final String fallback) {

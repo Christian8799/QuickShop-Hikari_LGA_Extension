@@ -113,7 +113,7 @@ public final class MarketMenu implements Listener {
     player.openInventory(inventory);
   }
 
-  private List<Shop> collect(final Filter filter) {
+  List<Shop> collect(final Filter filter) {
 
     final ShopManager manager = QuickShopAPI.getInstance().getShopManager();
     final List<Shop> result = new ArrayList<>();
@@ -185,7 +185,7 @@ public final class MarketMenu implements Listener {
     return item;
   }
 
-  private static String stock(final Shop shop, final boolean buying) {
+  static String stock(final Shop shop, final boolean buying) {
 
     if(shop.isUnlimited()) {
       return "∞";
@@ -243,7 +243,7 @@ public final class MarketMenu implements Listener {
     }
   }
 
-  private void teleport(final Player player, final long shopId) {
+  void teleport(final Player player, final long shopId) {
 
     if(!plugin.settings().teleportEnabled()) {
       plugin.send(player, "teleport-disabled");

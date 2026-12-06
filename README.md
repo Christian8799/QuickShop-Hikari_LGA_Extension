@@ -41,6 +41,31 @@ Rules (`config.yml` → `mall`):
 return the config values, raised by the player's active subscription when licenses are enabled. `count` returns single
 shops, malls, and mall shops per player.
 
+## Menu styles (V1, V2, Bedrock)
+
+Every menu exists in three styles. Players pick their own with `/ah settings`; nobody is migrated by force.
+
+| Style | For whom | What it is |
+|---|---|---|
+| **V1** | Any Java client | The classic inventory (chest) menus |
+| **V2** | Java clients on 1.21.6+ | Real Minecraft dialogs: buttons, scrolling text, and input fields instead of typing values in chat |
+| **Bedrock** | Floodgate/Geyser players | Native Bedrock forms, selected automatically |
+
+`gui.default-version` in `config.yml` is the style for players who never chose one (default `V2`). V2 is only used if the
+client supports dialogs (with ViaVersion the real client protocol is checked); otherwise the player silently stays on
+V1 and the stored preference is kept for later. Floodgate and Cumulus are accessed reflectively, so nothing extra is
+bundled; if neither is installed, Bedrock players simply get V1 menus. `gui.bedrock-forms: false` turns the native
+forms off.
+
+Covered in all styles: the marketplace (paged list, shop details with teleport, search by item), the license and
+subscription shop, and the plan editor. In V2 and on Bedrock the plan editor is one form with every field as an input
+(name, description, icon, price, duration, slots, mall limits, ...). Saving validates all fields first and keeps what you
+typed if something is invalid. V1 keeps its chat prompts for typed values.
+
+Menu content is built once as renderer-independent pages (`UiPage`) by `MarketPages`, `LicensePages` and `EditorPages`;
+`DialogUi` and `BedrockForms` only render them. Permission checks and purchase logic live in the controllers and services,
+not in the renderers.
+
 ## Licenses and subscriptions
 
 Off by default (`license.enabled: false`, nothing changes until you turn it on). When enabled, publishing a shop needs a
@@ -111,6 +136,7 @@ Players buy plans in `/ah license` (confirmation step, status book, auto-renew t
 | `/ah mall delete <name>` | Dissolve a mall (its shops stay as single shops) |
 | `/ah mall info [name]` | Show a mall, by name or by looking at one of its shops |
 | `/ah mall list` | List your malls |
+| `/ah settings [v1\|v2]` | Choose the menu style (without an argument: a screen to pick it) |
 | `/ah license` | Open the license and subscription shop (alias: `/ah plans`) |
 | `/ah license status` | Show your slots, subscription, and mall limits |
 | `/ah license admin` | Open the plan editor (admin) |

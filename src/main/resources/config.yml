@@ -34,6 +34,18 @@ mall:
   # Maximum malls per player (0 = unlimited)
   max-per-player: 1
 
+# Menu styles. Players choose their own with /ah settings:
+#   V1 = classic inventory menus
+#   V2 = Minecraft dialogs with buttons and input fields (clients on 1.21.6 or newer; others fall back to V1)
+# Bedrock players (Floodgate/Geyser) get native Bedrock forms automatically.
+gui:
+  # Style for players who never chose one
+  default-version: V2
+  # Use native Bedrock forms for Floodgate/Geyser players (false = they get the inventory menus)
+  bedrock-forms: true
+  # Entries per page in dialogs and Bedrock forms
+  page-size: 8
+
 # Licenses and subscriptions (/ah license). The plans themselves live in plans.yml and can be edited in game
 # with /ah license admin.
 #
@@ -198,3 +210,10 @@ messages:
   editor-created: "<green>Plan <white><id></white> created. It is disabled until you enable it."
   editor-deleted: "<green>Plan <white><id></white> deleted."
   editor-icon-hint: "<yellow>Pick up an item and click here with it to use it as the icon."
+  gui-version-set: "<green>Menu style set to <white><version></white>."
+  gui-dialogs-unsupported: "<red>Your client does not support dialogs (Minecraft 1.21.6 or newer is needed). The classic menus stay active."
+  bedrock-unavailable: "<red>Native forms are unavailable. Please ask an administrator."
+  bedrock-failed: "<red>The form could not be opened. Please try again."
+  form-invalid: "<red>Could not save: <reason>"
+  editor-saved: "<green>Plan <white><id></white> saved."
+  market-search-invalid: "<red>There is no item called <white><value></white>."

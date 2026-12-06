@@ -32,6 +32,7 @@ public final class LgaMarketPlugin extends JavaPlugin {
   private LicenseMenu licenseMenu;
   private PlanEditorMenu planEditor;
   private ChatPrompts prompts;
+  private UiRouter ui;
 
   @Override
   public void onEnable() {
@@ -60,6 +61,7 @@ public final class LgaMarketPlugin extends JavaPlugin {
     licenseMenu = new LicenseMenu(this);
     planEditor = new PlanEditorMenu(this);
     prompts = new ChatPrompts(this);
+    ui = new UiRouter(this);
 
     getServer().getPluginManager().registerEvents(menu, this);
     getServer().getPluginManager().registerEvents(new ShopListener(this), this);
@@ -93,6 +95,9 @@ public final class LgaMarketPlugin extends JavaPlugin {
     }
     if(licenseStorage != null) {
       licenseStorage.saveNow();
+    }
+    if(ui != null) {
+      ui.saveNow();
     }
   }
 
@@ -199,5 +204,10 @@ public final class LgaMarketPlugin extends JavaPlugin {
   public ChatPrompts prompts() {
 
     return prompts;
+  }
+
+  UiRouter ui() {
+
+    return ui;
   }
 }

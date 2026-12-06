@@ -50,6 +50,27 @@ public final class Plan {
     }
   }
 
+  /** A deep copy with the same id and kind, so edits can be validated before they replace the original. */
+  public Plan copy() {
+
+    final Plan plan = new Plan(id, kind);
+    plan.name = name;
+    plan.description = new ArrayList<>(description);
+    plan.icon = icon;
+    plan.enabled = enabled;
+    plan.price = price;
+    plan.durationMillis = durationMillis;
+    plan.publishSlots = publishSlots;
+    plan.malls = malls;
+    plan.shopsPerMall = shopsPerMall;
+    plan.mallDistance = mallDistance;
+    plan.salePercentage = salePercentage;
+    plan.maxPerPlayer = maxPerPlayer;
+    plan.priority = priority;
+    plan.permission = permission;
+    return plan;
+  }
+
   public String id() {
 
     return id;

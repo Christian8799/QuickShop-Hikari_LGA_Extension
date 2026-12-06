@@ -24,7 +24,7 @@ import java.util.UUID;
 @SuppressWarnings("rawtypes")
 public final class MarketCommand implements CommandExecutor, TabCompleter {
 
-  private static final List<String> SUBCOMMANDS = List.of("mine", "publish", "unpublish", "info", "mall", "shops", "license", "reload");
+  private static final List<String> SUBCOMMANDS = List.of("mine", "publish", "unpublish", "info", "mall", "shops", "license", "settings", "reload");
 
   private final LgaMarketPlugin plugin;
   private final MallCommand mallCommand;
@@ -74,6 +74,7 @@ public final class MarketCommand implements CommandExecutor, TabCompleter {
       case "publish" -> publish(player);
       case "unpublish" -> unpublish(player);
       case "mall" -> mallCommand.mall(player, args);
+      case "settings" -> settings(player, args);
       default -> {
         final Material item = Material.matchMaterial(args[0]);
         if(item == null || !item.isItem()) {
@@ -86,13 +87,27 @@ public final class MarketCommand implements CommandExecutor, TabCompleter {
     return true;
   }
 
+  private void settings(final Player player, final String[] args) {
+
+    if(args.length >= 2) {
+      final String choice = args[1].toUpperCase(Locale.ROOT);
+      if(choice.equals("V1") || choice.equals("V2")) {
+        plugin.ui().select(player, GuiVersion.valueOf(choice));
+        return;
+      }
+      plugin.send(player, "usage");
+      return;
+    }
+    plugin.ui().openSettings(player);
+  }
+
   private void openMarket(final Player player, final MarketMenu.Filter filter) {
 
     if(!player.hasPermission("lgamarket.use")) {
       plugin.send(player, "no-permission");
       return;
     }
-    plugin.menu().open(player, filter, 1);
+    plugin.ui().openMarket(player, filter);
   }
 
   static Shop lookedAtShop(final Player player) {
@@ -233,6 +248,9 @@ public final class MarketCommand implements CommandExecutor, TabCompleter {
       final String first = args[0].toLowerCase(Locale.ROOT);
       if(first.equals("license") || first.equals("plans")) {
         return licenseCommand.tabComplete(sender, args);
+      }
+      if(first.equals("settings")) {
+        return args.length == 2 ? List.of("v1", "v2").stream().filter(choice -> choice.startsWith(args[1].toLowerCase(Locale.ROOT))).toList() : List.of();
       }
       return first.equals("mall") || first.equals("shops") ? mallCommand.tabComplete(sender, args) : List.of();
     }

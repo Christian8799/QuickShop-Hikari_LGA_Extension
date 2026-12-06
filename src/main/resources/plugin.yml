@@ -11,7 +11,7 @@ commands:
   ah:
     description: Open the public marketplace or filter it by item
     aliases: [market, auctionhouse]
-    usage: /<command> [<minecraft-item>|mine|publish|unpublish|info|mall|shops|license|reload]
+    usage: /<command> [<minecraft-item>|mine|publish|unpublish|info|mall|shops|license|settings|reload]
 
 permissions:
   lgamarket.use:

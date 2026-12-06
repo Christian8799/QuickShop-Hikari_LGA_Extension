@@ -38,14 +38,28 @@ public final class FeeService {
     return location.getWorld() == null ? "world" : location.getWorld().getName();
   }
 
-  /** Formats an amount using the economy provider's currency format. */
+  private static final java.util.regex.Pattern LEGACY_CODES = java.util.regex.Pattern.compile("(?i)\u00a7x(?:\u00a7[0-9a-f]){6}|\u00a7[0-9a-fk-or]");
+
+  /**
+   * Removes legacy color codes (the section sign plus a code character) from text. Economy plugins such as ItemEconomy
+   * format money like "&sect;b50 diamonds&sect;r", and MiniMessage refuses to parse strings that contain them.
+   */
+  public static String plain(final String text) {
+
+    if(text == null) {
+      return "";
+    }
+    return LEGACY_CODES.matcher(text).replaceAll("").replace("\u00a7", "");
+  }
+
+  /** Formats an amount using the economy provider's currency format, without legacy color codes. */
   public String format(final BigDecimal amount, final Shop shop) {
 
     final EconomyProvider provider = provider();
     if(provider == null) {
       return amount.toPlainString();
     }
-    return provider.format(amount, shop == null ? defaultWorld() : worldOf(shop), shop == null ? null : shop.getCurrency());
+    return plain(provider.format(amount, shop == null ? defaultWorld() : worldOf(shop), shop == null ? null : shop.getCurrency()));
   }
 
   private static String defaultWorld() {

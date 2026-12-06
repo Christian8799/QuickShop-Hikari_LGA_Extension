@@ -100,7 +100,7 @@ public final class LicenseService {
           slots += plan.publishSlots();
         }
       }
-      if(account.hasSubscription() && account.subscriptionExpires() > now) {
+      if(subscriptionActive(account, now)) {
         final Plan plan = plugin.plans().get(account.subscriptionPlan());
         if(plan != null && plan.kind() == Plan.Kind.SUBSCRIPTION) {
           subscription = plan;
@@ -251,7 +251,7 @@ public final class LicenseService {
       if(plan.maxPerPlayer() > 0 && existing != null && countActive(existing, plan.id(), now) >= plan.maxPerPlayer()) {
         return Purchase.of(Status.LIMIT_REACHED);
       }
-    } else if(existing != null && existing.hasSubscription() && existing.subscriptionExpires() > now) {
+    } else if(existing != null && subscriptionActive(existing, now)) {
       if(plan.id().equals(existing.subscriptionPlan())) {
         return Purchase.of(Status.ALREADY_SUBSCRIBED);
       }
@@ -388,7 +388,30 @@ public final class LicenseService {
     }
   }
 
+  /**
+   * True while the subscription runs. With license.renew-only-when-online a subscription that is due for renewal
+   * keeps working for license.renew-wait, so that economies that can only charge online players (item economies)
+   * do not end it just because the owner was offline when it ran out.
+   */
+  private boolean subscriptionActive(final LicenseAccount account, final long now) {
+
+    if(!account.hasSubscription()) {
+      return false;
+    }
+    if(account.subscriptionExpires() > now) {
+      return true;
+    }
+    final Settings.LicenseSettings cfg = plugin.settings().license();
+    return cfg.renewOnlyWhenOnline() && account.autoRenew() && account.subscriptionExpires() + cfg.renewWaitMillis() > now;
+  }
+
   private boolean renewOrExpire(final LicenseAccount account, final long now) {
+
+    final Settings.LicenseSettings cfg = plugin.settings().license();
+    if(cfg.renewOnlyWhenOnline() && account.autoRenew() && Bukkit.getPlayer(account.id()) == null
+       && now - account.subscriptionExpires() < cfg.renewWaitMillis()) {
+      return false; // charge when the player is online again (retried every minute until renew-wait is over)
+    }
 
     final Plan plan = plugin.plans().get(account.subscriptionPlan());
     final TagResolver planName = Placeholder.parsed("plan", plan == null ? account.subscriptionPlan() : plan.name());

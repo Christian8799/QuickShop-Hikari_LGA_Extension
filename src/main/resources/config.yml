@@ -54,6 +54,11 @@ license:
   expiry-warning: 3d
   # New subscriptions renew automatically (players can switch it off in the menu)
   auto-renew-default: true
+  # Renew subscriptions only while the owner is online. Needed for item economies like ItemEconomy, which can only
+  # charge online players. A subscription that is due keeps working for renew-wait while it waits for the player to log in;
+  # after that it is charged anyway (which only works with balance-based economies) or ends.
+  renew-only-when-online: true
+  renew-wait: 7d
   # Upgrading to a higher-priority subscription credits the unused part of the old one
   prorate-upgrades: true
   # Currency used for plan purchases (empty = the economy's default currency)

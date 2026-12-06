@@ -25,7 +25,7 @@ final class PlanItems {
 
   static Component line(final String miniMessage, final TagResolver... resolvers) {
 
-    return MiniMessage.miniMessage().deserialize(miniMessage, resolvers).decoration(TextDecoration.ITALIC, false);
+    return MiniMessage.miniMessage().deserialize(FeeService.plain(miniMessage), resolvers).decoration(TextDecoration.ITALIC, false);
   }
 
   static String number(final double value) {

@@ -67,6 +67,11 @@ When a license or subscription ends and a player has more published shops than s
 were offline. Upgrading credits the unused part of the old subscription (`license.prorate-upgrades`). Subscription
 renewals and purchases are withdrawn from the player's balance (a money sink, like fees).
 
+**Item economies (e.g. ItemEconomy, where money is physical items):** they can only charge players who are online.
+With `license.renew-only-when-online` (default) a subscription that is due keeps working for `license.renew-wait` and is
+renewed as soon as its owner is online. The percentage sale fee is withdrawn from the shop owner, so it cannot be
+collected while the owner is offline on such an economy; use `fee-mode: ONE_TIME` there.
+
 **Before you enable this on a running server:** with `base-publish-slots: 0`, every already published shop is over the
 limit and enters the grace period. Raise `base-publish-slots` first if you want to keep them.
 

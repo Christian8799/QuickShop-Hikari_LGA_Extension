@@ -113,7 +113,7 @@ public final class MarketMenu implements Listener {
     player.openInventory(inventory);
   }
 
-  private List<Shop> collect(final Filter filter) {
+  List<Shop> collect(final Filter filter) {
 
     final ShopManager manager = QuickShopAPI.getInstance().getShopManager();
     final List<Shop> result = new ArrayList<>();
@@ -172,9 +172,9 @@ public final class MarketMenu implements Listener {
       lore.add(Component.empty());
     }
     lore.add(line("<gray>Type: " + (buying ? "<aqua>Buying" : "<green>Selling")));
-    lore.add(line("<gray>Price: <white>" + shop.format(world, shop.getCurrency())));
+    lore.add(line("<gray>Price: <white>" + FeeService.plain(shop.format(world, shop.getCurrency()))));
     lore.add(line("<gray>" + (buying ? "Space" : "Stock") + ": <white>" + stock(shop, buying)));
-    lore.add(line("<gray>Owner: <white>" + shop.getOwner().getDisplay()));
+    lore.add(line("<gray>Owner: <white>" + MiniMessage.miniMessage().escapeTags(FeeService.plain(shop.getOwner().getDisplay()))));
     lore.add(line("<gray>World: <white>" + world));
     if(plugin.settings().teleportEnabled()) {
       lore.add(Component.empty());
@@ -185,7 +185,7 @@ public final class MarketMenu implements Listener {
     return item;
   }
 
-  private static String stock(final Shop shop, final boolean buying) {
+  static String stock(final Shop shop, final boolean buying) {
 
     if(shop.isUnlimited()) {
       return "∞";
@@ -198,7 +198,7 @@ public final class MarketMenu implements Listener {
 
   private static Component line(final String miniMessage) {
 
-    return MiniMessage.miniMessage().deserialize(miniMessage).decoration(TextDecoration.ITALIC, false);
+    return MiniMessage.miniMessage().deserialize(FeeService.plain(miniMessage)).decoration(TextDecoration.ITALIC, false);
   }
 
   private static ItemStack button(final Material material, final String name, final String... lore) {
@@ -243,7 +243,7 @@ public final class MarketMenu implements Listener {
     }
   }
 
-  private void teleport(final Player player, final long shopId) {
+  void teleport(final Player player, final long shopId) {
 
     if(!plugin.settings().teleportEnabled()) {
       plugin.send(player, "teleport-disabled");

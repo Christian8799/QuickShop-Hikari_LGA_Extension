@@ -142,7 +142,7 @@ public final class LicenseMenu implements Listener {
   }
 
   /** The "your status" lines at the end of a plan item. */
-  private List<Component> planStatus(final Player player, final Plan plan) {
+  List<Component> planStatus(final Player player, final Plan plan) {
 
     final List<Component> lines = new ArrayList<>();
     final UUID id = player.getUniqueId();
@@ -257,7 +257,7 @@ public final class LicenseMenu implements Listener {
     }
   }
 
-  private void report(final Player player, final Plan plan, final LicenseService.Purchase result) {
+  void report(final Player player, final Plan plan, final LicenseService.Purchase result) {
 
     final TagResolver name = Placeholder.parsed("plan", plan.name());
     final TagResolver price = Placeholder.unparsed("price", plugin.fees().format(result.charged().signum() > 0 ? result.charged() : plan.price(), null));

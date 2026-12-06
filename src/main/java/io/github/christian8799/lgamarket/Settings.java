@@ -39,7 +39,8 @@ public record Settings(FeeMode feeMode, BigDecimal oneTimeFee, BigDecimal percen
    * loreLicense / loreSubscription are MiniMessage templates for plan items in the menus.
    */
   public record LicenseSettings(boolean enabled, int basePublishSlots, long graceMillis, long expiryWarningMillis,
-                                boolean autoRenewDefault, boolean prorateUpgrades, boolean mallsRequireSubscription, String currency,
+                                boolean autoRenewDefault, boolean prorateUpgrades, boolean mallsRequireSubscription,
+                                boolean renewOnlyWhenOnline, long renewWaitMillis, String currency,
                                 String guiTitle,
                                 String editorTitle, java.util.List<String> loreLicense, java.util.List<String> loreSubscription) {}
 
@@ -73,6 +74,8 @@ public record Settings(FeeMode feeMode, BigDecimal oneTimeFee, BigDecimal percen
                                                         config.getBoolean("license.auto-renew-default", true),
                                                         config.getBoolean("license.prorate-upgrades", true),
                                                         config.getBoolean("license.malls-require-subscription", false),
+                                                        config.getBoolean("license.renew-only-when-online", true),
+                                                        duration(config, "license.renew-wait", "7d"),
                                                         blankToNull(config.getString("license.currency", "")),
                                                         config.getString("license.gui-title", "<dark_green>Licenses <gray>(<page>/<pages>)"),
                                                         config.getString("license.editor-title", "<dark_red>Plan editor"),

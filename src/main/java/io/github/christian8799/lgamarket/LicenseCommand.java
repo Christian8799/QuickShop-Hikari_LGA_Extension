@@ -55,7 +55,7 @@ public final class LicenseCommand {
       plugin.send(player, "no-permission");
       return;
     }
-    plugin.licenseMenu().open(player, 1);
+    plugin.ui().openLicenses(player);
   }
 
   private void status(final CommandSender sender) {
@@ -77,7 +77,7 @@ public final class LicenseCommand {
       plugin.send(sender, "players-only");
       return;
     }
-    plugin.planEditor().openList(player, 1);
+    plugin.ui().openPlanEditor(player);
   }
 
   private void info(final CommandSender sender, final String[] args) {

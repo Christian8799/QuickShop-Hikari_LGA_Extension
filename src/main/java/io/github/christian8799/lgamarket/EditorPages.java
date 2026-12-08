@@ -98,6 +98,7 @@ final class EditorPages {
               initial(submitted, "distance", PlanItems.number(plan.mallDistance())), 12, false);
       ui.text("sale-percent", UiPage.mini("<white>Sale fee in % <gray>(empty = global value)"),
               initial(submitted, "sale-percent", plan.salePercentage() == null ? "" : plan.salePercentage().toPlainString()), 12, false);
+      ui.text("warps", UiPage.mini("<white>Player warps <gray>(0 = none, -1 = unlimited)"), initial(submitted, "warps", String.valueOf(plan.warps())), 8, false);
     } else {
       ui.text("max-per-player", UiPage.mini("<white>Max per player <gray>(0 = unlimited)"),
               initial(submitted, "max-per-player", String.valueOf(plan.maxPerPlayer())), 8, false);
@@ -179,6 +180,7 @@ final class EditorPages {
       field(errors, "malls", () -> plan.setMalls(integer(text(v, "malls"))));
       field(errors, "shops-per-mall", () -> plan.setShopsPerMall(integer(text(v, "shops-per-mall"))));
       field(errors, "distance", () -> plan.setMallDistance(decimal(text(v, "distance")).doubleValue()));
+      field(errors, "warps", () -> plan.setWarps(integer(text(v, "warps"))));
       field(errors, "sale-percent", () -> {
         final String raw = text(v, "sale-percent");
         plan.setSalePercentage(raw.isEmpty() || raw.equalsIgnoreCase("default") ? null : decimal(raw));

@@ -6,6 +6,8 @@ description: Private and public player shops with a central marketplace (QuickSh
 authors: [Christian8799]
 depend:
   - QuickShop-Hikari
+softdepend:
+  - S-PlayerWarps
 
 commands:
   ah:

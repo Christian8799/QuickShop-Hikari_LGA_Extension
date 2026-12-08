@@ -15,6 +15,8 @@
 #   max-per-player      (LICENSE) how many of it one player may hold at once; 0 = unlimited
 #   malls               (SUBSCRIPTION) malls the player may own; 0 = no change, -1 = unlimited
 #   shops-per-mall      (SUBSCRIPTION) shops per mall; 0 = no change, -1 = unlimited
+#   warps               (SUBSCRIPTION) player warps a holder may create with a warp plugin (see warps in config.yml);
+#                       0 = none, -1 = unlimited
 #   mall-distance       (SUBSCRIPTION) max distance in blocks between the chests of one mall; 0 = no change
 #   sale-percentage     (SUBSCRIPTION, optional) marketplace sale fee for holders; leave out to use the global value
 #   priority            sort order in menus; a subscription with a higher priority is an upgrade
@@ -77,6 +79,7 @@ plans:
     malls: 5
     shops-per-mall: 20
     mall-distance: 100
+    warps: 1
     sale-percentage: 2
     priority: 30
     permission: ""

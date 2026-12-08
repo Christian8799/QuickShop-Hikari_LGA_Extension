@@ -46,6 +46,21 @@ gui:
   # Entries per page in dialogs and Bedrock forms
   page-size: 8
 
+# Player warps from subscriptions. Works with a warp plugin where players create warps that everyone can visit,
+# for example S-PlayerWarps. A subscription plan can grant warps (field "warps" in plans.yml). LGAMarket then gives
+# the player the permission below while the plan is active, and removes it when it ends.
+#
+# Setup for S-PlayerWarps: in its config.yml set playerwarps.maxWarpsPerPlayer to 0 (limit comes from permissions).
+# Then nobody has warps without a plan. Existing warps are never deleted; a player whose plan ended can only
+# not create new ones. Needs a permission plugin that applies Bukkit attachments (LuckPerms does by default).
+warps:
+  enabled: true
+  # The permission that sets the limit. %amount% becomes the number of warps. Other plugins use a similar format,
+  # for example playerwarps.limit.%amount% or pwarps.limit.%amount%.
+  permission: "s-playerwarps.limit.%amount%"
+  # The highest limit the warp plugin understands (S-PlayerWarps: 100). Plans with warps: -1 get this value.
+  max-amount: 100
+
 # Licenses and subscriptions (/shop license). The plans themselves live in plans.yml and can be edited in game
 # with /shop license admin.
 #
@@ -89,6 +104,7 @@ license:
       - "<gray>Malls: <white><malls>"
       - "<gray>Shops per mall: <white><shops-per-mall>"
       - "<gray>Mall distance: <white><distance> blocks"
+      - "<gray>Player warps: <white><warps>"
       - "<gray>Marketplace sale fee: <white><sale-percent>"
 
 # Log every deducted percentage fee to the console
@@ -219,3 +235,4 @@ messages:
   market-search-invalid: "<red>There is no item called <white><value></white>."
   shop-usage: "Usage: <white>/shop [publish|unpublish|mine|info|shops|mall|license|settings|reload]"
   moved-to-shop: "<yellow>That command moved: use <white>/shop <command></white>. <gray>/ah only opens the marketplace."
+  gui-status-warps: "<gray>Player warps: <white><warps>"

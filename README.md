@@ -76,7 +76,7 @@ free **publish slot** instead of the `publish.max-per-player` limit.
 | Idea | One publish slot, usually expensive | A recurring plan that grants several slots and bigger malls |
 | Duration | Permanent or timed (`duration`) | One billing period (e.g. `30d`), renews automatically if the player wants |
 | Stacking | Buy it again for another slot (`max-per-player` caps it) | One at a time; switching to a higher `priority` is an upgrade |
-| Grants | `publish-slots` | `publish-slots`, `malls`, `shops-per-mall`, `mall-distance`, optional own `sale-percentage` |
+| Grants | `publish-slots` | `publish-slots`, `malls`, `shops-per-mall`, `mall-distance`, `warps`, optional own `sale-percentage` |
 
 How the numbers combine:
 
@@ -99,6 +99,28 @@ collected while the owner is offline on such an economy; use `fee-mode: ONE_TIME
 
 **Before you enable this on a running server:** with `base-publish-slots: 0`, every already published shop is over the
 limit and enters the grace period. Raise `base-publish-slots` first if you want to keep them.
+
+### Player warps from subscriptions
+
+A subscription can grant **player warps**: warps that players create themselves and that every player can teleport to.
+LGAMarket does not contain a warp system; it hands out the warp limit of the player's plan to a warp plugin.
+[S-PlayerWarps](https://modrinth.com/plugin/s-playerwarps) (MIT, Paper 1.21.8-1.21.11) fits: its limit is read from a
+permission, everyone can use the menu and teleport by default, and creating a warp through the menu goes through the
+same limited command.
+
+Setup:
+
+1. Install S-PlayerWarps and set `playerwarps.maxWarpsPerPlayer: 0` in its `config.yml` (0 = limit from permissions).
+   Now every player has 0 warps. LGAMarket warns at startup if the value is different.
+2. Give warps to a subscription with the `warps` field in `plans.yml` or in the plan editor (`0` = none, `-1` = the
+   `warps.max-amount` limit). The included `tycoon-mall`, the highest plan, grants 1 warp; the others grant none.
+3. LGAMarket adds the permission `s-playerwarps.limit.<n>` (`warps.permission` in `config.yml`) to online players while
+   the plan is active and removes it when the plan ends, is changed, or the player has no subscription any more.
+
+Notes: the permission is a session attachment, which is enough because only online players create warps. LuckPerms
+applies attachments by default (`apply-bukkit-attachment-permissions: true`). Warps that already exist are not deleted
+when a plan ends; the player just cannot create new ones until they have a plan with warps again. Other warp plugins
+with permission-based limits work by changing `warps.permission` and `warps.max-amount`.
 
 ### Plans
 

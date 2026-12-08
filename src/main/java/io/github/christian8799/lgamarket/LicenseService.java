@@ -36,7 +36,7 @@ public final class LicenseService {
 
   /** What a player is currently entitled to. publishSlots is Integer.MAX_VALUE for unlimited; maxMalls/maxShopsPerMall use 0 = unlimited. */
   public record Entitlements(int publishSlots, int maxMalls, int maxShopsPerMall, double maxDistance, BigDecimal salePercentage,
-                             Plan subscription, long subscriptionExpires, boolean autoRenew, int activeLicenses) {}
+                             Plan subscription, long subscriptionExpires, boolean autoRenew, int activeLicenses, int warps) {}
 
   public enum Status {
     OK, DISABLED, NO_PERMISSION, UNAVAILABLE, LIMIT_REACHED, ALREADY_SUBSCRIBED, UPGRADE_ONLY, INSUFFICIENT, ECONOMY_UNAVAILABLE, FAILED
@@ -72,7 +72,7 @@ public final class LicenseService {
     final double baseDistance = settings.mall().maxDistance();
     if(!enabled()) {
       final int max = settings.maxPublishedPerPlayer();
-      return new Entitlements(max == 0 ? Integer.MAX_VALUE : max, baseMalls, baseShops, baseDistance, settings.percentage(), null, 0L, false, 0);
+      return new Entitlements(max == 0 ? Integer.MAX_VALUE : max, baseMalls, baseShops, baseDistance, settings.percentage(), null, 0L, false, 0, 0);
     }
 
     final long now = System.currentTimeMillis();
@@ -128,7 +128,7 @@ public final class LicenseService {
       }
     }
     return new Entitlements(unlimited ? Integer.MAX_VALUE : (int) Math.min(slots, Integer.MAX_VALUE), malls, shops, distance, sale,
-                            subscription, subscriptionExpires, autoRenew, activeLicenses);
+                            subscription, subscriptionExpires, autoRenew, activeLicenses, subscription == null ? 0 : subscription.warps());
   }
 
   /** base: config value (0 = unlimited). plan: 0 = nothing granted, -1 = unlimited. Returns 0 for unlimited. */
@@ -291,6 +291,7 @@ public final class LicenseService {
       account.setSubscription(plan.id(), now, expires, plugin.settings().license().autoRenewDefault());
     }
     plugin.licenseStorage().saveAsync();
+    plugin.warps().refresh(player);
     return new Purchase(Status.OK, due, expires);
   }
 
@@ -302,6 +303,14 @@ public final class LicenseService {
     final long remaining = Math.min(Math.max(0, account.subscriptionExpires() - now), current.durationMillis());
     final BigDecimal fraction = BigDecimal.valueOf(remaining).divide(BigDecimal.valueOf(current.durationMillis()), 6, RoundingMode.HALF_UP);
     return current.price().multiply(fraction).setScale(2, RoundingMode.HALF_UP);
+  }
+
+  private void refreshWarps(final UUID owner) {
+
+    final Player online = Bukkit.getPlayer(owner);
+    if(online != null) {
+      plugin.warps().refresh(online);
+    }
   }
 
   /** Turns automatic renewal of the player's subscription on or off. Returns false if they have none. */
@@ -328,6 +337,7 @@ public final class LicenseService {
       account.setSubscription(plan.id(), now, now + Math.max(duration, 1L), false);
     }
     plugin.licenseStorage().saveAsync();
+    refreshWarps(owner);
   }
 
   /** Admin: removes one unit of a license plan, or the subscription if it is of that plan. */
@@ -353,6 +363,7 @@ public final class LicenseService {
     }
     if(removed) {
       plugin.licenseStorage().saveAsync();
+      refreshWarps(owner);
     }
     return removed;
   }
@@ -363,6 +374,7 @@ public final class LicenseService {
   public void tick() {
 
     if(!enabled()) {
+      plugin.warps().refreshAll(); // licenses were switched off: take granted warp limits away again
       return;
     }
     final long now = System.currentTimeMillis();
@@ -383,6 +395,7 @@ public final class LicenseService {
       }
     }
     dirty |= enforceSlots(now);
+    plugin.warps().refreshAll(); // expired or renewed subscriptions change the warp limit
     if(dirty) {
       plugin.licenseStorage().saveAsync();
     }

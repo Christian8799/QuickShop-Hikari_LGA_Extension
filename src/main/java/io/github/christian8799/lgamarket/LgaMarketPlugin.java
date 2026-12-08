@@ -77,6 +77,12 @@ public final class LgaMarketPlugin extends JavaPlugin {
       command.setExecutor(executor);
       command.setTabCompleter(executor);
     }
+    final PluginCommand shopCommand = getCommand("shop");
+    if(shopCommand != null) {
+      final ShopCommand shopExecutor = new ShopCommand(this);
+      shopCommand.setExecutor(shopExecutor);
+      shopCommand.setTabCompleter(shopExecutor);
+    }
     getLogger().info("LGAMarket enabled, " + storage.all().size() + " published shops, " + malls.all().size() + " malls and "
                      + plans.all().size() + " plans loaded (licenses " + (settings.license().enabled() ? "enabled" : "disabled") + ").");
   }

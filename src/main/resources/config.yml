@@ -1,6 +1,6 @@
 # LGAMarket configuration
 # Private shops are free and are never listed in the marketplace.
-# Only shops explicitly published with /ah publish appear in the marketplace.
+# Only shops explicitly published with /shop publish appear in the marketplace.
 
 publish:
   # ONE_TIME   = one-time fee when publishing
@@ -20,7 +20,7 @@ market:
   # Clicking an entry teleports the player to the shop
   teleport-enabled: true
 
-# Shop counting and malls (/ah shops, /ah mall).
+# Shop counting and malls (/shop shops, /shop mall).
 # Every shop is either a single shop (counted on its own) or part of exactly one mall.
 # These values are the groundwork for a later shop/mall license system.
 mall:
@@ -34,7 +34,7 @@ mall:
   # Maximum malls per player (0 = unlimited)
   max-per-player: 1
 
-# Menu styles. Players choose their own with /ah settings:
+# Menu styles. Players choose their own with /shop settings:
 #   V1 = classic inventory menus
 #   V2 = Minecraft dialogs with buttons and input fields (clients on 1.21.6 or newer; others fall back to V1)
 # Bedrock players (Floodgate/Geyser) get native Bedrock forms automatically.
@@ -46,8 +46,8 @@ gui:
   # Entries per page in dialogs and Bedrock forms
   page-size: 8
 
-# Licenses and subscriptions (/ah license). The plans themselves live in plans.yml and can be edited in game
-# with /ah license admin.
+# Licenses and subscriptions (/shop license). The plans themselves live in plans.yml and can be edited in game
+# with /shop license admin.
 #
 # When enabled, publishing a shop needs a free publish slot instead of the publish.max-per-player limit:
 #   slots = base-publish-slots + all active licenses + the active subscription
@@ -100,7 +100,7 @@ messages:
   prefix: "<dark_gray>[<gold>Marketplace<dark_gray>] <gray>"
   no-permission: "<red>You do not have permission to do that."
   players-only: "<red>This command can only be used by players."
-  usage: "Usage: <white>/ah [<minecraft-item>|mine|publish|unpublish|info|mall|shops|reload]"
+  usage: "Usage: <white>/ah [<minecraft-item>]</white>. Shop management is under <white>/shop</white>."
   look-at-shop: "<red>Look directly at your shop chest or shop sign."
   not-player-shop: "<red>This is not a player shop and cannot be published."
   not-owner: "<red>You do not own this shop."
@@ -130,7 +130,7 @@ messages:
   shops-malls: "Malls: <white><malls></white> <gray>(<count> shops)"
   shops-total: "Total: <white><total>"
   mall-disabled: "<red>The mall system is disabled."
-  mall-usage: "Usage: <white>/ah mall [create|add|remove|delete|info|list] [name]"
+  mall-usage: "Usage: <white>/shop mall [create|add|remove|delete|info|list] [name]"
   mall-invalid-name: "<red>Invalid mall name. Use 3-24 characters: letters, digits, _ and -."
   mall-name-taken: "<red>A mall named <white><name></white> already exists."
   mall-not-found: "<red>There is no mall named <white><name></white>."
@@ -157,11 +157,11 @@ messages:
   mall-list-empty: "<yellow>You do not own any malls."
   reload-ok: "<green>Configuration reloaded."
   reload-failed: "<red>Invalid configuration. Previous settings remain active. See the console for details."
-  info-license: "Publishing needs a free publish slot. Get one with <white>/ah license</white>."
-  no-license: "<red>You have no free publish slot (<used>/<slots>). Buy a license or subscription with <white>/ah license</white>."
-  mall-requires-subscription: "<red>Malls need a subscription. See <white>/ah license</white>."
+  info-license: "Publishing needs a free publish slot. Get one with <white>/shop license</white>."
+  no-license: "<red>You have no free publish slot (<used>/<slots>). Buy a license or subscription with <white>/shop license</white>."
+  mall-requires-subscription: "<red>Malls need a subscription. See <white>/shop license</white>."
   license-disabled: "<red>The license system is disabled."
-  license-usage: "Usage: <white>/ah license [status|admin|grant <player> <plan> [duration]|revoke <player> <plan>|info <player>]"
+  license-usage: "Usage: <white>/shop license [status|admin|grant <player> <plan> [duration]|revoke <player> <plan>|info <player>]"
   plan-not-found: "<red>There is no plan with the id <white><id></white>."
   license-granted: "<green>Gave <white><plan></white> to <white><player></white>."
   license-revoked: "<green>Removed <white><id></white> from <white><player></white>."
@@ -196,7 +196,7 @@ messages:
   sub-renew-failed: "<red>Renewing <white><plan></white> failed (<price>). Your subscription ended."
   sub-expired: "<yellow>Your subscription <white><plan></white> has ended."
   sub-expiring: "<yellow>Your subscription <white><plan></white> ends in <white><time></white> and does not renew automatically."
-  slots-grace: "<red><count> of your published shops no longer have a slot. They stay listed for <time>, then the newest are unpublished. Get a license with /ah license."
+  slots-grace: "<red><count> of your published shops no longer have a slot. They stay listed for <time>, then the newest are unpublished. Get a license with /shop license."
   slots-unpublished: "<red><count> published shops were unpublished because you have no free slots."
   prompt-cancel-hint: "<gray>Type <white>cancel</white> to abort."
   prompt-cancelled: "<yellow>Cancelled."
@@ -217,3 +217,5 @@ messages:
   form-invalid: "<red>Could not save: <reason>"
   editor-saved: "<green>Plan <white><id></white> saved."
   market-search-invalid: "<red>There is no item called <white><value></white>."
+  shop-usage: "Usage: <white>/shop [publish|unpublish|mine|info|shops|mall|license|settings|reload]"
+  moved-to-shop: "<yellow>That command moved: use <white>/shop <command></white>. <gray>/ah only opens the marketplace."

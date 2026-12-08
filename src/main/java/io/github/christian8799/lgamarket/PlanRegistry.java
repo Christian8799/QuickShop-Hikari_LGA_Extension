@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.logging.Level;
 
 /**
- * All plans from plans.yml. Edited by hand (then /ah reload) or in game via the plan editor.
+ * All plans from plans.yml. Edited by hand (then /shop reload) or in game via the plan editor.
  * Main thread only; the file is written asynchronously from a snapshot.
  */
 public final class PlanRegistry {
@@ -133,7 +133,7 @@ public final class PlanRegistry {
   private YamlConfiguration snapshot() {
 
     final YamlConfiguration yaml = new YamlConfiguration();
-    yaml.options().header("LGAMarket plans. Edit by hand and run /ah reload, or use the in-game editor (/ah license admin).");
+    yaml.options().header("LGAMarket plans. Edit by hand and run /shop reload, or use the in-game editor (/shop license admin).");
     for(final Plan plan : plans.values()) {
       final String base = "plans." + plan.id();
       yaml.set(base + ".kind", plan.kind().name());

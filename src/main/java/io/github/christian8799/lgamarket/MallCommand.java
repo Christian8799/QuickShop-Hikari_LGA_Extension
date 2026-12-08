@@ -17,7 +17,7 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 
 /**
- * /ah mall ... manages malls, /ah shops counts shops.
+ * /shop mall ... manages malls, /shop shops counts shops.
  * Every shop is either a single shop (counted on its own) or part of exactly one mall.
  * These counts and limits are the groundwork for a later shop/mall license system.
  */
@@ -36,7 +36,7 @@ public final class MallCommand {
     this.plugin = plugin;
   }
 
-  /** Handles /ah mall ... (args[0] is "mall"). */
+  /** Handles /shop mall ... (args[0] is "mall"). */
   public void mall(final Player player, final String[] args) {
 
     if(!plugin.settings().mall().enabled()) {
@@ -59,7 +59,7 @@ public final class MallCommand {
     }
   }
 
-  /** Handles /ah shops [player] (args[0] is "shops"): single shops, malls and shops inside malls. */
+  /** Handles /shop shops [player] (args[0] is "shops"): single shops, malls and shops inside malls. */
   public void shops(final CommandSender sender, final String[] args) {
 
     final UUID target;

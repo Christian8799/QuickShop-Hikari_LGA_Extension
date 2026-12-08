@@ -12,7 +12,7 @@ import java.util.Locale;
 import java.util.UUID;
 
 /**
- * /ah license ... : opens the license shop, shows status, and gives admins the plan editor plus grant/revoke/info.
+ * /shop license ... : opens the license shop, shows status, and gives admins the plan editor plus grant/revoke/info.
  */
 public final class LicenseCommand {
 
@@ -26,7 +26,7 @@ public final class LicenseCommand {
     this.plugin = plugin;
   }
 
-  /** Handles /ah license ... (args[0] is "license" or "plans"). */
+  /** Handles /shop license ... (args[0] is "license" or "plans"). */
   public void handle(final CommandSender sender, final String[] args) {
 
     final String sub = args.length < 2 ? "" : args[1].toLowerCase(Locale.ROOT);

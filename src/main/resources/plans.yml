@@ -1,5 +1,5 @@
 # LGAMarket plans (licenses and subscriptions).
-# Edit this file and run /ah reload, or use the in-game editor: /ah license admin
+# Edit this file and run /shop reload, or use the in-game editor: /shop license admin
 # Plans only matter when license.enabled is true in config.yml.
 #
 # kind: LICENSE       a single publishing license; buying it again stacks another one

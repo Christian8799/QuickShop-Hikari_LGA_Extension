@@ -157,7 +157,7 @@ final class UiRouter {
     }
   }
 
-  /** /ah settings: choose between V1 and V2. Works for every player; Bedrock players only set their Java preference. */
+  /** /shop settings: choose between V1 and V2. Works for every player; Bedrock players only set their Java preference. */
   void openSettings(final Player player) {
 
     final boolean bedrock = modeOf(player) == Mode.BEDROCK;
@@ -182,7 +182,7 @@ final class UiRouter {
     }
   }
 
-  /** Sets the preference; used by /ah settings v1|v2 and the settings screen. */
+  /** Sets the preference; used by /shop settings v1|v2 and the settings screen. */
   void select(final Player player, final GuiVersion version) {
 
     final boolean bedrock = modeOf(player) == Mode.BEDROCK;

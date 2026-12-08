@@ -53,6 +53,7 @@ public final class PlanEditorMenu implements Listener {
   private static final int E_SALE_PERCENT = 23;
   private static final int E_MAX_PER_PLAYER = 24;
   private static final int E_PRIORITY = 25;
+  private static final int E_WARPS = 26;
   private static final int E_BACK = 45;
   private static final int E_PREVIEW = 49;
   private static final int E_DELETE = 53;
@@ -209,6 +210,9 @@ public final class PlanEditorMenu implements Listener {
       inventory.setItem(E_SALE_PERCENT, PlanItems.button(Material.EMERALD, "<yellow>Sale fee",
                                                          "<white>" + (plan.salePercentage() == null ? "global" : plan.salePercentage().toPlainString() + "%"),
                                                          "<gray>Step: 0.5, below 0 = use the global value", numbers));
+      inventory.setItem(E_WARPS, PlanItems.button(Material.ENDER_PEARL, "<yellow>Player warps", "<white>" + Plan.count(plan.warps()),
+                                                  "<gray>Warps a holder may create (needs a warp plugin, see warps in config.yml)",
+                                                  "<gray>0 = none, -1 = unlimited", numbers));
     } else {
       inventory.setItem(E_MAX_PER_PLAYER, PlanItems.button(Material.HOPPER, "<yellow>Max per player",
                                                            "<white>" + (plan.maxPerPlayer() == 0 ? "unlimited" : String.valueOf(plan.maxPerPlayer())),
@@ -313,6 +317,11 @@ public final class PlanEditorMenu implements Listener {
                    final BigDecimal base = plan.salePercentage() != null ? plan.salePercentage() : plugin.settings().percentage();
                    plan.setSalePercentage(base.add(BigDecimal.valueOf(5L * step, 1)));
                  });
+        }
+      }
+      case E_WARPS -> {
+        if(subscription) {
+          number(player, plan, event, step, typeIt, value -> plan.setWarps(Integer.parseInt(value)), () -> plan.setWarps(plan.warps() + step));
         }
       }
       case E_MAX_PER_PLAYER -> {

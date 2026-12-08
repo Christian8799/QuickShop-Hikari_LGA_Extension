@@ -8,7 +8,7 @@ A two-tier player shop system for **Paper 1.21.x**, adding a central public mark
 | | Private shops | Public shops |
 |---|---|---|
 | Cost | Free | Fee-based |
-| Creation | Create a normal QuickShop (chest + sign) | Publish an existing shop using `/ah publish` |
+| Creation | Create a normal QuickShop (chest + sign) | Publish an existing shop using `/shop publish` |
 | Visibility | Only accessible in the world | Listed in the central marketplace (`/ah`) |
 
 Shops remain private unless their owner publishes them. The marketplace only displays published shops.
@@ -43,7 +43,7 @@ shops, malls, and mall shops per player.
 
 ## Menu styles (V1, V2, Bedrock)
 
-Every menu exists in three styles. Players pick their own with `/ah settings`; nobody is migrated by force.
+Every menu exists in three styles. Players pick their own with `/shop settings`; nobody is migrated by force.
 
 | Style | For whom | What it is |
 |---|---|---|
@@ -76,7 +76,7 @@ free **publish slot** instead of the `publish.max-per-player` limit.
 | Idea | One publish slot, usually expensive | A recurring plan that grants several slots and bigger malls |
 | Duration | Permanent or timed (`duration`) | One billing period (e.g. `30d`), renews automatically if the player wants |
 | Stacking | Buy it again for another slot (`max-per-player` caps it) | One at a time; switching to a higher `priority` is an upgrade |
-| Grants | `publish-slots` | `publish-slots`, `malls`, `shops-per-mall`, `mall-distance`, optional own `sale-percentage` |
+| Grants | `publish-slots` | `publish-slots`, `malls`, `shops-per-mall`, `mall-distance`, `warps`, optional own `sale-percentage` |
 
 How the numbers combine:
 
@@ -100,14 +100,36 @@ collected while the owner is offline on such an economy; use `fee-mode: ONE_TIME
 **Before you enable this on a running server:** with `base-publish-slots: 0`, every already published shop is over the
 limit and enters the grace period. Raise `base-publish-slots` first if you want to keep them.
 
+### Player warps from subscriptions
+
+A subscription can grant **player warps**: warps that players create themselves and that every player can teleport to.
+LGAMarket does not contain a warp system; it hands out the warp limit of the player's plan to a warp plugin.
+[S-PlayerWarps](https://modrinth.com/plugin/s-playerwarps) (MIT, Paper 1.21.8-1.21.11) fits: its limit is read from a
+permission, everyone can use the menu and teleport by default, and creating a warp through the menu goes through the
+same limited command.
+
+Setup:
+
+1. Install S-PlayerWarps and set `playerwarps.maxWarpsPerPlayer: 0` in its `config.yml` (0 = limit from permissions).
+   Now every player has 0 warps. LGAMarket warns at startup if the value is different.
+2. Give warps to a subscription with the `warps` field in `plans.yml` or in the plan editor (`0` = none, `-1` = the
+   `warps.max-amount` limit). The included `tycoon-mall`, the highest plan, grants 1 warp; the others grant none.
+3. LGAMarket adds the permission `s-playerwarps.limit.<n>` (`warps.permission` in `config.yml`) to online players while
+   the plan is active and removes it when the plan ends, is changed, or the player has no subscription any more.
+
+Notes: the permission is a session attachment, which is enough because only online players create warps. LuckPerms
+applies attachments by default (`apply-bukkit-attachment-permissions: true`). Warps that already exist are not deleted
+when a plan ends; the player just cannot create new ones until they have a plan with warps again. Other warp plugins
+with permission-based limits work by changing `warps.permission` and `warps.max-amount`.
+
 ### Plans
 
 Plans live in `plans.yml` (`single-shop`, `starter-mall`, `business-mall`, `tycoon-mall` are included as examples).
-Edit the file and run `/ah reload`, or use the in-game editor. Prices, names, descriptions, icons, durations, slots,
+Edit the file and run `/shop reload`, or use the in-game editor. Prices, names, descriptions, icons, durations, slots,
 mall limits, permissions, and the lore shown in the menus (`license.lore` in `config.yml`) are all configurable, and so
 are all messages.
 
-### In-game plan editor (`/ah license admin`)
+### In-game plan editor (`/shop license admin`)
 
 - **List:** click a plan to edit it; create a new license or subscription (new plans start disabled); delete a plan.
 - **Number fields:** left/right click = +/- step, shift = x10, **Q** = type an exact value in chat.
@@ -116,34 +138,38 @@ are all messages.
 - Edits apply immediately, also to players who already hold the plan, and are saved to `plans.yml`. Saving through the
   editor rewrites the file, so keep comments you care about in a backup.
 
-Players buy plans in `/ah license` (confirmation step, status book, auto-renew toggle).
+Players buy plans in `/shop license` (confirmation step, status book, auto-renew toggle).
 
 ## Commands
+
+`/ah` only opens the marketplace, and its tab completion lists nothing but item names. Everything else is under
+`/shop`: publishing, malls, shop counts, licenses, menu style, and reload. Typing a former `/ah` subcommand such as
+`/ah publish` answers with a pointer to the new command.
 
 | Command | Description |
 |---|---|
 | `/ah` | Open the entire marketplace (aliases: `/market`, `/auctionhouse`) |
 | `/ah <minecraft-item>` | Show only shops trading that exact item, e.g. `/ah dirt` or `/ah diamond` |
-| `/ah mine` | View your published shops |
-| `/ah publish` | Publish the shop you are looking at |
-| `/ah unpublish` | Remove the shop from the marketplace (the shop itself remains) |
-| `/ah info` | Show the current fees |
-| `/ah shops` | Show your number of single shops, malls, and shops in malls |
-| `/ah shops <player>` | Same for another player (admin) |
-| `/ah mall create <name>` | Create a mall with the shop you are looking at as its first chest |
-| `/ah mall add <name>` | Add the shop you are looking at to a mall |
-| `/ah mall remove` | Remove the shop you are looking at from its mall (it becomes a single shop) |
-| `/ah mall delete <name>` | Dissolve a mall (its shops stay as single shops) |
-| `/ah mall info [name]` | Show a mall, by name or by looking at one of its shops |
-| `/ah mall list` | List your malls |
-| `/ah settings [v1\|v2]` | Choose the menu style (without an argument: a screen to pick it) |
-| `/ah license` | Open the license and subscription shop (alias: `/ah plans`) |
-| `/ah license status` | Show your slots, subscription, and mall limits |
-| `/ah license admin` | Open the plan editor (admin) |
-| `/ah license grant <player> <plan> [duration]` | Give a plan without charging, e.g. `30d` or `permanent` (admin) |
-| `/ah license revoke <player> <plan>` | Remove one unit of a license or the subscription (admin) |
-| `/ah license info <player>` | Show another player's status (admin) |
-| `/ah reload` | Reload `config.yml` and `plans.yml` (admin) |
+| `/shop mine` | View your published shops |
+| `/shop publish` | Publish the shop you are looking at |
+| `/shop unpublish` | Remove the shop from the marketplace (the shop itself remains) |
+| `/shop info` | Show the current fees |
+| `/shop shops` | Show your number of single shops, malls, and shops in malls |
+| `/shop shops <player>` | Same for another player (admin) |
+| `/shop mall create <name>` | Create a mall with the shop you are looking at as its first chest |
+| `/shop mall add <name>` | Add the shop you are looking at to a mall |
+| `/shop mall remove` | Remove the shop you are looking at from its mall (it becomes a single shop) |
+| `/shop mall delete <name>` | Dissolve a mall (its shops stay as single shops) |
+| `/shop mall info [name]` | Show a mall, by name or by looking at one of its shops |
+| `/shop mall list` | List your malls |
+| `/shop settings [v1\|v2]` | Choose the menu style (without an argument: a screen to pick it) |
+| `/shop license` | Open the license and subscription shop (alias: `/shop plans`) |
+| `/shop license status` | Show your slots, subscription, and mall limits |
+| `/shop license admin` | Open the plan editor (admin) |
+| `/shop license grant <player> <plan> [duration]` | Give a plan without charging, e.g. `30d` or `permanent` (admin) |
+| `/shop license revoke <player> <plan>` | Remove one unit of a license or the subscription (admin) |
+| `/shop license info <player>` | Show another player's status (admin) |
+| `/shop reload` | Reload `config.yml` and `plans.yml` (admin) |
 
 Item names use Minecraft material IDs without the `minecraft:` prefix. Tab completion suggests valid item IDs.
 Clicking a marketplace entry teleports the player to the shop (can be disabled with

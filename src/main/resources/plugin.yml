@@ -6,12 +6,17 @@ description: Private and public player shops with a central marketplace (QuickSh
 authors: [Christian8799]
 depend:
   - QuickShop-Hikari
+softdepend:
+  - S-PlayerWarps
 
 commands:
   ah:
-    description: Open the public marketplace or filter it by item
+    description: Open the public marketplace, optionally filtered by item
     aliases: [market, auctionhouse]
-    usage: /<command> [<minecraft-item>|mine|publish|unpublish|info|mall|shops|license|settings|reload]
+    usage: /<command> [<minecraft-item>]
+  shop:
+    description: Publish shops, manage malls, licenses and menu style
+    usage: /<command> [publish|unpublish|mine|info|shops|mall|license|settings|reload]
 
 permissions:
   lgamarket.use:

@@ -45,6 +45,7 @@ final class PlanItems {
         Placeholder.unparsed("duration", Durations.format(plan.durationMillis())),
         Placeholder.unparsed("slots", Plan.count(plan.publishSlots())),
         Placeholder.unparsed("malls", Plan.count(plan.malls())),
+        Placeholder.unparsed("warps", Plan.count(plan.warps())),
         Placeholder.unparsed("shops-per-mall", Plan.count(plan.shopsPerMall())),
         Placeholder.unparsed("distance", plan.mallDistance() <= 0 ? "-" : number(plan.mallDistance())),
         Placeholder.unparsed("sale-percent", sale.stripTrailingZeros().toPlainString() + "%")
@@ -128,6 +129,9 @@ final class PlanItems {
     lines.add(plugin.text("gui-status-malls", Placeholder.unparsed("malls", e.maxMalls() == 0 ? "unlimited" : String.valueOf(e.maxMalls())),
                           Placeholder.unparsed("shops", e.maxShopsPerMall() == 0 ? "unlimited" : String.valueOf(e.maxShopsPerMall())),
                           Placeholder.unparsed("distance", number(e.maxDistance()))));
+    if(plugin.warps().enabled()) {
+      lines.add(plugin.text("gui-status-warps", Placeholder.unparsed("warps", e.warps() < 0 ? "unlimited" : e.warps() == 0 ? "none" : String.valueOf(e.warps()))));
+    }
     final LicenseAccount account = plugin.licenseStorage().get(id);
     if(account != null && account.graceUntil() > System.currentTimeMillis()) {
       lines.add(plugin.text("gui-status-grace", Placeholder.unparsed("time",

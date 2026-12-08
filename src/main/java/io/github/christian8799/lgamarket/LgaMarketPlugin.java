@@ -33,6 +33,7 @@ public final class LgaMarketPlugin extends JavaPlugin {
   private PlanEditorMenu planEditor;
   private ChatPrompts prompts;
   private UiRouter ui;
+  private WarpPermissions warps;
 
   @Override
   public void onEnable() {
@@ -58,6 +59,7 @@ public final class LgaMarketPlugin extends JavaPlugin {
     licenseStorage = new LicenseStorage(this);
     licenseStorage.load();
     licenses = new LicenseService(this);
+    warps = new WarpPermissions(this);
     licenseMenu = new LicenseMenu(this);
     planEditor = new PlanEditorMenu(this);
     prompts = new ChatPrompts(this);
@@ -66,6 +68,7 @@ public final class LgaMarketPlugin extends JavaPlugin {
     getServer().getPluginManager().registerEvents(menu, this);
     getServer().getPluginManager().registerEvents(new ShopListener(this), this);
     getServer().getPluginManager().registerEvents(licenseMenu, this);
+    getServer().getPluginManager().registerEvents(warps, this);
     getServer().getPluginManager().registerEvents(planEditor, this);
     getServer().getPluginManager().registerEvents(prompts, this);
     getServer().getPluginManager().registerEvents(new LicenseListener(this), this);
@@ -77,6 +80,13 @@ public final class LgaMarketPlugin extends JavaPlugin {
       command.setExecutor(executor);
       command.setTabCompleter(executor);
     }
+    final PluginCommand shopCommand = getCommand("shop");
+    if(shopCommand != null) {
+      final ShopCommand shopExecutor = new ShopCommand(this);
+      shopCommand.setExecutor(shopExecutor);
+      shopCommand.setTabCompleter(shopExecutor);
+    }
+    getServer().getScheduler().runTask(this, warps::checkWarpPlugin);
     getLogger().info("LGAMarket enabled, " + storage.all().size() + " published shops, " + malls.all().size() + " malls and "
                      + plans.all().size() + " plans loaded (licenses " + (settings.license().enabled() ? "enabled" : "disabled") + ").");
   }
@@ -99,6 +109,9 @@ public final class LgaMarketPlugin extends JavaPlugin {
     if(ui != null) {
       ui.saveNow();
     }
+    if(warps != null) {
+      warps.clearAll();
+    }
   }
 
   /** Reloads config.yml. Previous settings remain active if loading fails. */
@@ -108,6 +121,7 @@ public final class LgaMarketPlugin extends JavaPlugin {
       reloadConfig();
       settings = Settings.load(getConfig());
       plans.load();
+      warps.reset();
       return true;
     } catch(final RuntimeException ex) {
       getLogger().log(Level.WARNING, "Could not reload config.yml", ex);
@@ -209,5 +223,10 @@ public final class LgaMarketPlugin extends JavaPlugin {
   UiRouter ui() {
 
     return ui;
+  }
+
+  WarpPermissions warps() {
+
+    return warps;
   }
 }

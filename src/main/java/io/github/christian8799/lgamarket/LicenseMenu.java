@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * The player-facing shop for licenses and subscriptions (/ah license): browse plans, buy with a confirmation step,
+ * The player-facing shop for licenses and subscriptions (/shop license): browse plans, buy with a confirmation step,
  * see your status and toggle automatic renewal.
  */
 public final class LicenseMenu implements Listener {

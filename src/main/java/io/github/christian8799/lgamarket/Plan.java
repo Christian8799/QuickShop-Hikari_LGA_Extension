@@ -34,6 +34,7 @@ public final class Plan {
   private int publishSlots = 1;
   private int malls;
   private int shopsPerMall;
+  private int warps;
   private double mallDistance;
   private BigDecimal salePercentage;
   private int maxPerPlayer;
@@ -63,6 +64,7 @@ public final class Plan {
     plan.publishSlots = publishSlots;
     plan.malls = malls;
     plan.shopsPerMall = shopsPerMall;
+    plan.warps = warps;
     plan.mallDistance = mallDistance;
     plan.salePercentage = salePercentage;
     plan.maxPerPlayer = maxPerPlayer;
@@ -178,6 +180,17 @@ public final class Plan {
   public void setShopsPerMall(final int value) {
 
     this.shopsPerMall = Math.max(-1, value);
+  }
+
+  /** Player warps a holder may create (subscriptions only). 0 = none, -1 = unlimited. */
+  public int warps() {
+
+    return warps;
+  }
+
+  public void setWarps(final int value) {
+
+    this.warps = Math.max(-1, value);
   }
 
   public double mallDistance() {

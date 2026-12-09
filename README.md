@@ -57,6 +57,13 @@ V1 and the stored preference is kept for later. Floodgate and Cumulus are access
 bundled; if neither is installed, Bedrock players simply get V1 menus. `gui.bedrock-forms: false` turns the native
 forms off.
 
+**Shared with ThatsABan:** if [ThatsABan](https://github.com/Christian8799/that-is-a-ban) is installed, its `/playersettings`
+choice is the menu style for both plugins, so nothing is set up twice. `/shop settings` then simply opens that screen
+(`/shop settings v1|v2` does too, because the style lives in ThatsABan). LGAMarket only reads ThatsABan's
+`player-settings.yml` and never writes to it. Players who never chose there get the style they chose in LGAMarket earlier,
+or `gui.default-version`. ThatsABan treats "never chose" as V1, so set `gui.default-version: V1` if both plugins
+should agree for those players. Turn the sharing off with `gui.share-with-thatsaban: false`.
+
 Covered in all styles: the marketplace (paged list, shop details with teleport, search by item), the license and
 subscription shop, and the plan editor. In V2 and on Bedrock the plan editor is one form with every field as an input
 (name, description, icon, price, duration, slots, mall limits, ...). Saving validates all fields first and keeps what you

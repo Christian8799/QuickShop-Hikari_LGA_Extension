@@ -8,6 +8,7 @@ depend:
   - QuickShop-Hikari
 softdepend:
   - S-PlayerWarps
+  - ThatsABan
 
 commands:
   ah:

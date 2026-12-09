@@ -25,6 +25,7 @@ final class UiRouter {
 
   private final LgaMarketPlugin plugin;
   private final PlayerSettingsStore settings;
+  private final SharedGuiSettings shared;
   private final DialogUi dialogs;
   private final MarketPages marketPages;
   private final LicensePages licensePages;
@@ -34,6 +35,7 @@ final class UiRouter {
 
     this.plugin = plugin;
     this.settings = new PlayerSettingsStore(plugin);
+    this.shared = new SharedGuiSettings(plugin);
     this.dialogs = createDialogs();
     this.marketPages = new MarketPages(plugin);
     this.licensePages = new LicensePages(plugin);
@@ -66,10 +68,25 @@ final class UiRouter {
     if(plugin.getConfig().getBoolean("gui.bedrock-forms", true) && BedrockForms.isBedrock(plugin, player)) {
       return Mode.BEDROCK;
     }
-    if(settings.guiVersion(player.getUniqueId()) == GuiVersion.V2 && supportsDialogs(player)) {
+    if(versionOf(player.getUniqueId()) == GuiVersion.V2 && supportsDialogs(player)) {
       return Mode.DIALOG;
     }
     return Mode.INVENTORY;
+  }
+
+  /**
+   * The menu style of a player. With ThatsABan installed, its /playersettings choice counts for both plugins; a player who
+   * never chose there falls back to a choice made here, then to gui.default-version.
+   */
+  private GuiVersion versionOf(final UUID playerId) {
+
+    if(shared.active()) {
+      final java.util.Optional<GuiVersion> theirs = shared.guiVersion(playerId);
+      if(theirs.isPresent()) {
+        return theirs.get();
+      }
+    }
+    return settings.guiVersion(playerId);
   }
 
   /**
@@ -160,12 +177,15 @@ final class UiRouter {
   /** /shop settings: choose between V1 and V2. Works for every player; Bedrock players only set their Java preference. */
   void openSettings(final Player player) {
 
+    if(shared.openSettings(player)) {
+      return; // ThatsABan's /playersettings is the one place to choose
+    }
     final boolean bedrock = modeOf(player) == Mode.BEDROCK;
     if(!bedrock && !supportsDialogs(player)) {
       plugin.send(player, "gui-dialogs-unsupported");
       return;
     }
-    final GuiVersion current = settings.guiVersion(player.getUniqueId());
+    final GuiVersion current = versionOf(player.getUniqueId());
     final UiPage page = new UiPage(UiPage.mini("<dark_green>Menu style"));
     page.line("<gray>Choose how menus are shown.");
     page.line("<aqua>Current: <white>" + (current == GuiVersion.V1 ? "V1 - inventory menus" : "V2 - dialogs"));
@@ -185,6 +205,13 @@ final class UiRouter {
   /** Sets the preference; used by /shop settings v1|v2 and the settings screen. */
   void select(final Player player, final GuiVersion version) {
 
+    if(shared.active()) {
+      // The style lives in ThatsABan. Writing it here would be overwritten by ThatsABan, so send the player there.
+      if(shared.openSettings(player)) {
+        plugin.send(player, "gui-settings-shared");
+        return;
+      }
+    }
     final boolean bedrock = modeOf(player) == Mode.BEDROCK;
     if(version == GuiVersion.V2 && !bedrock && !supportsDialogs(player)) {
       plugin.send(player, "gui-dialogs-unsupported");

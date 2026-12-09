@@ -43,6 +43,11 @@ gui:
   default-version: V2
   # Use native Bedrock forms for Floodgate/Geyser players (false = they get the inventory menus)
   bedrock-forms: true
+  # If ThatsABan is installed, a player's menu style is the one they chose in its /playersettings, for both plugins.
+  # /shop settings then opens that screen, so nothing has to be set up twice. Players who never chose there get the
+  # style they chose here earlier, or default-version. (ThatsABan itself treats "never chose" as V1; set default-version to V1
+  # if you want both plugins to agree for those players.)
+  share-with-thatsaban: true
   # Entries per page in dialogs and Bedrock forms
   page-size: 8
 
@@ -236,3 +241,4 @@ messages:
   shop-usage: "Usage: <white>/shop [publish|unpublish|mine|info|shops|mall|license|settings|reload]"
   moved-to-shop: "<yellow>That command moved: use <white>/shop <command></white>. <gray>/ah only opens the marketplace."
   gui-status-warps: "<gray>Player warps: <white><warps>"
+  gui-settings-shared: "<yellow>Your menu style is shared with ThatsABan. Choose it in <white>/playersettings</white>."

@@ -51,19 +51,40 @@ gui:
   # Entries per page in dialogs and Bedrock forms
   page-size: 8
 
-# Player warps from subscriptions. Works with a warp plugin where players create warps that everyone can visit,
-# for example S-PlayerWarps. A subscription plan can grant warps (field "warps" in plans.yml). LGAMarket then gives
-# the player the permission below while the plan is active, and removes it when it ends.
+# Claims and player warps from subscriptions, using LandClaimPlugin (chunk claims, claim warps that everyone can visit).
+# A plan can grant claim chunks and warps (fields "claims" and "warps" in plans.yml). LGAMarket gives the player the
+# permission below while the plan is active and removes it when the plan ends or changes. LandClaimPlugin warps can
+# only be set inside the owner's own claim, so a warp is always in a claim.
 #
-# Setup for S-PlayerWarps: in its config.yml set playerwarps.maxWarpsPerPlayer to 0 (limit comes from permissions).
-# Then nobody has warps without a plan. Existing warps are never deleted; a player whose plan ended can only
-# not create new ones. Needs a permission plugin that applies Bukkit attachments (LuckPerms does by default).
+# Setup in LandClaimPlugin's config.yml: set limits.chunkClaimLimit: 0 and limits.maxWarps: 0.
+# Then nobody has claims or warps without a plan. LGAMarket warns at startup if the values differ.
+# Needs a permission plugin that applies Bukkit attachments (LuckPerms does by default).
+claims:
+  enabled: true
+  # The permission that sets the number of claim chunks. %amount% becomes the number.
+  permission: "landclaim.limit.%amount%"
+  # Highest value that is handed out. Plans with claims: -1 get this value.
+  max-amount: 64
+  # Malls must stand in a claim of the mall owner: shops can only join a mall inside the owner's claim.
+  require-for-malls: true
+  # Every published shop must stand in a claim of its owner (off: single published shops may be anywhere).
+  require-for-published-shops: false
+  # Targets of shop actions (doors, redstone, dispensers) must be in the claim of the shop owner.
+  require-for-actions: true
+  # When a claim goes away, shops that break the rules above stay for this long, then they leave the mall / the marketplace.
+  grace-period: 3d
+  # What happens to the land of a player whose plans no longer give any claims:
+  #   UNCLAIM_ALL = after grace-period all their claims are removed (only for players who got claims from a plan)
+  #   KEEP        = nothing is removed, they just cannot claim more
+  on-expiry: UNCLAIM_ALL
+
 warps:
   enabled: true
-  # The permission that sets the limit. %amount% becomes the number of warps. Other plugins use a similar format,
-  # for example playerwarps.limit.%amount% or pwarps.limit.%amount%.
-  permission: "s-playerwarps.limit.%amount%"
-  # The highest limit the warp plugin understands (S-PlayerWarps: 100). Plans with warps: -1 get this value.
+  # The permission that sets the warp limit. %amount% becomes the number of warps.
+  # LandClaimPlugin: landclaim.warps.limit.%amount%
+  # S-PlayerWarps:   s-playerwarps.limit.%amount%  (its config needs playerwarps.maxWarpsPerPlayer: 0; its warps are not tied to claims)
+  permission: "landclaim.warps.limit.%amount%"
+  # The highest limit the warp plugin understands. Plans with warps: -1 get this value.
   max-amount: 100
 
 # Licenses and subscriptions (/shop license). The plans themselves live in plans.yml and can be edited in game
@@ -109,6 +130,7 @@ license:
       - "<gray>Malls: <white><malls>"
       - "<gray>Shops per mall: <white><shops-per-mall>"
       - "<gray>Mall distance: <white><distance> blocks"
+      - "<gray>Claim chunks: <white><claims>"
       - "<gray>Player warps: <white><warps>"
       - "<gray>Marketplace sale fee: <white><sale-percent>"
 
@@ -242,3 +264,13 @@ messages:
   moved-to-shop: "<yellow>That command moved: use <white>/shop <command></white>. <gray>/ah only opens the marketplace."
   gui-status-warps: "<gray>Player warps: <white><warps>"
   gui-settings-shared: "<yellow>Your menu style is shared with ThatsABan. Choose it in <white>/playersettings</white>."
+  gui-status-claims: "<gray>Claim chunks: <white><claims> <gray>(<used> used)"
+  mall-not-in-claim: "<red>Malls must stand in your own claim. Claim the land first."
+  shop-not-in-claim: "<red>Published shops must stand in your own claim. Claim the land first."
+  claims-mall-warning: "<yellow>A shop of your mall <white><name></white> is outside your claims. Claim the land again within <time> or it leaves the mall and the marketplace."
+  claims-mall-removed: "<red>Shops of your mall <white><name></white> that were outside your claims were removed from the mall and the marketplace."
+  claims-shop-warning: "<yellow>Your published shop <white><name></white> is outside your claims. Claim the land again within <time> or it is unpublished."
+  claims-shop-unpublished: "<red>A published shop outside your claims was unpublished."
+  claims-grace: "<red>You have no claim plan any more. Your <count> claimed chunks are removed in <time> unless you get a plan with claims again."
+  claims-removed: "<red>Your <count> claimed chunks were removed because you have no plan with claims."
+  claims-excess: "<yellow>You have <used> claimed chunks but your plan allows <allowed>. You cannot claim more until you are below the limit."

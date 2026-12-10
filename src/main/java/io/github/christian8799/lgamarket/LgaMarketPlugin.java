@@ -33,7 +33,8 @@ public final class LgaMarketPlugin extends JavaPlugin {
   private PlanEditorMenu planEditor;
   private ChatPrompts prompts;
   private UiRouter ui;
-  private WarpPermissions warps;
+  private PlanPermissions permissions;
+  private ClaimService claims;
 
   @Override
   public void onEnable() {
@@ -59,7 +60,8 @@ public final class LgaMarketPlugin extends JavaPlugin {
     licenseStorage = new LicenseStorage(this);
     licenseStorage.load();
     licenses = new LicenseService(this);
-    warps = new WarpPermissions(this);
+    permissions = new PlanPermissions(this);
+    claims = new ClaimService(this);
     licenseMenu = new LicenseMenu(this);
     planEditor = new PlanEditorMenu(this);
     prompts = new ChatPrompts(this);
@@ -68,7 +70,7 @@ public final class LgaMarketPlugin extends JavaPlugin {
     getServer().getPluginManager().registerEvents(menu, this);
     getServer().getPluginManager().registerEvents(new ShopListener(this), this);
     getServer().getPluginManager().registerEvents(licenseMenu, this);
-    getServer().getPluginManager().registerEvents(warps, this);
+    getServer().getPluginManager().registerEvents(permissions, this);
     getServer().getPluginManager().registerEvents(planEditor, this);
     getServer().getPluginManager().registerEvents(prompts, this);
     getServer().getPluginManager().registerEvents(new LicenseListener(this), this);
@@ -86,7 +88,11 @@ public final class LgaMarketPlugin extends JavaPlugin {
       shopCommand.setExecutor(shopExecutor);
       shopCommand.setTabCompleter(shopExecutor);
     }
-    getServer().getScheduler().runTask(this, warps::checkWarpPlugin);
+    getServer().getScheduler().runTask(this, () -> {
+      permissions.checkPlugins();
+      claims.registerEvents();
+    });
+    getServer().getScheduler().runTaskTimer(this, claims::reconcile, 20L * 60, 20L * 60);
     getLogger().info("LGAMarket enabled, " + storage.all().size() + " published shops, " + malls.all().size() + " malls and "
                      + plans.all().size() + " plans loaded (licenses " + (settings.license().enabled() ? "enabled" : "disabled") + ").");
   }
@@ -109,8 +115,8 @@ public final class LgaMarketPlugin extends JavaPlugin {
     if(ui != null) {
       ui.saveNow();
     }
-    if(warps != null) {
-      warps.clearAll();
+    if(permissions != null) {
+      permissions.clearAll();
     }
   }
 
@@ -121,7 +127,7 @@ public final class LgaMarketPlugin extends JavaPlugin {
       reloadConfig();
       settings = Settings.load(getConfig());
       plans.load();
-      warps.reset();
+      permissions.reset();
       return true;
     } catch(final RuntimeException ex) {
       getLogger().log(Level.WARNING, "Could not reload config.yml", ex);
@@ -225,8 +231,13 @@ public final class LgaMarketPlugin extends JavaPlugin {
     return ui;
   }
 
-  WarpPermissions warps() {
+  PlanPermissions permissions() {
 
-    return warps;
+    return permissions;
+  }
+
+  ClaimService claims() {
+
+    return claims;
   }
 }

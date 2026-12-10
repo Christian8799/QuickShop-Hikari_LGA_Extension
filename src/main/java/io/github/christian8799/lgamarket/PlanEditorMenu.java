@@ -54,6 +54,7 @@ public final class PlanEditorMenu implements Listener {
   private static final int E_MAX_PER_PLAYER = 24;
   private static final int E_PRIORITY = 25;
   private static final int E_WARPS = 26;
+  private static final int E_CLAIMS = 27;
   private static final int E_BACK = 45;
   private static final int E_PREVIEW = 49;
   private static final int E_DELETE = 53;
@@ -213,6 +214,9 @@ public final class PlanEditorMenu implements Listener {
       inventory.setItem(E_WARPS, PlanItems.button(Material.ENDER_PEARL, "<yellow>Player warps", "<white>" + Plan.count(plan.warps()),
                                                   "<gray>Warps a holder may create (needs a warp plugin, see warps in config.yml)",
                                                   "<gray>0 = none, -1 = unlimited", numbers));
+      inventory.setItem(E_CLAIMS, PlanItems.button(Material.GRASS_BLOCK, "<yellow>Claim chunks", "<white>" + Plan.count(plan.claims()),
+                                                   "<gray>Chunks in LandClaimPlugin (see claims in config.yml)",
+                                                   "<gray>0 = none, -1 = unlimited", numbers));
     } else {
       inventory.setItem(E_MAX_PER_PLAYER, PlanItems.button(Material.HOPPER, "<yellow>Max per player",
                                                            "<white>" + (plan.maxPerPlayer() == 0 ? "unlimited" : String.valueOf(plan.maxPerPlayer())),
@@ -322,6 +326,11 @@ public final class PlanEditorMenu implements Listener {
       case E_WARPS -> {
         if(subscription) {
           number(player, plan, event, step, typeIt, value -> plan.setWarps(Integer.parseInt(value)), () -> plan.setWarps(plan.warps() + step));
+        }
+      }
+      case E_CLAIMS -> {
+        if(subscription) {
+          number(player, plan, event, step, typeIt, value -> plan.setClaims(Integer.parseInt(value)), () -> plan.setClaims(plan.claims() + step));
         }
       }
       case E_MAX_PER_PLAYER -> {

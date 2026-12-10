@@ -82,6 +82,7 @@ public final class PlanRegistry {
     plan.setPublishSlots(s.getInt("publish-slots", 1));
     plan.setMalls(s.getInt("malls", 0));
     plan.setWarps(s.getInt("warps", 0));
+    plan.setClaims(s.getInt("claims", 0));
     plan.setShopsPerMall(s.getInt("shops-per-mall", 0));
     plan.setMallDistance(s.getDouble("mall-distance", 0));
     if(s.contains("sale-percentage") && s.get("sale-percentage") != null) {
@@ -148,6 +149,7 @@ public final class PlanRegistry {
       if(plan.kind() == Plan.Kind.SUBSCRIPTION) {
         yaml.set(base + ".malls", plan.malls());
         yaml.set(base + ".warps", plan.warps());
+        yaml.set(base + ".claims", plan.claims());
         yaml.set(base + ".shops-per-mall", plan.shopsPerMall());
         yaml.set(base + ".mall-distance", plan.mallDistance());
         if(plan.salePercentage() != null) {
@@ -166,8 +168,8 @@ public final class PlanRegistry {
 
     final YamlConfiguration yaml = snapshot();
     Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> write(yaml));
-    if(plugin.warps() != null) {
-      plugin.warps().refreshAll(); // plan values changed: online holders get the new warp limit
+    if(plugin.permissions() != null) {
+      plugin.permissions().refreshAll(); // plan values changed: online holders get their new warp and claim limits
     }
   }
 

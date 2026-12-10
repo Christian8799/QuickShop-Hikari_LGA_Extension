@@ -15,6 +15,8 @@
 #   max-per-player      (LICENSE) how many of it one player may hold at once; 0 = unlimited
 #   malls               (SUBSCRIPTION) malls the player may own; 0 = no change, -1 = unlimited
 #   shops-per-mall      (SUBSCRIPTION) shops per mall; 0 = no change, -1 = unlimited
+#   claims              (SUBSCRIPTION) chunk claims in LandClaimPlugin (see claims in config.yml);
+#                       0 = none, -1 = unlimited. Keep this small, claims are meant to be expensive.
 #   warps               (SUBSCRIPTION) player warps a holder may create with a warp plugin (see warps in config.yml);
 #                       0 = none, -1 = unlimited
 #   mall-distance       (SUBSCRIPTION) max distance in blocks between the chests of one mall; 0 = no change
@@ -49,6 +51,7 @@ plans:
     malls: 1
     shops-per-mall: 5
     mall-distance: 30
+    claims: 1
     priority: 10
     permission: ""
   business-mall:
@@ -64,6 +67,7 @@ plans:
     malls: 2
     shops-per-mall: 10
     mall-distance: 60
+    claims: 3
     priority: 20
     permission: ""
   tycoon-mall:
@@ -79,6 +83,7 @@ plans:
     malls: 5
     shops-per-mall: 20
     mall-distance: 100
+    claims: 6
     warps: 1
     sale-percentage: 2
     priority: 30

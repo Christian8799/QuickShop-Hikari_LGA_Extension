@@ -22,6 +22,8 @@ public final class LicenseAccount {
   private long subscriptionExpires;
   private boolean autoRenew;
   private long graceUntil;
+  private boolean claimsGranted;
+  private long claimGraceUntil;
   private final List<String> notices = new ArrayList<>();
 
   public LicenseAccount(final UUID id, final String name) {
@@ -114,6 +116,28 @@ public final class LicenseAccount {
     this.graceUntil = value;
   }
 
+  /** True once a plan has given this player claim chunks; the claim rules only ever touch land of such players. */
+  public boolean claimsGranted() {
+
+    return claimsGranted;
+  }
+
+  public void setClaimsGranted(final boolean value) {
+
+    this.claimsGranted = value;
+  }
+
+  /** Time until which claims of an ended plan stay; 0 = no grace period running. */
+  public long claimGraceUntil() {
+
+    return claimGraceUntil;
+  }
+
+  public void setClaimGraceUntil(final long value) {
+
+    this.claimGraceUntil = value;
+  }
+
   /** Messages (MiniMessage) to show on the next login. */
   public List<String> notices() {
 
@@ -130,6 +154,6 @@ public final class LicenseAccount {
 
   public boolean isEmpty() {
 
-    return licenses.isEmpty() && subscriptionPlan == null && graceUntil == 0 && notices.isEmpty();
+    return licenses.isEmpty() && subscriptionPlan == null && graceUntil == 0 && notices.isEmpty() && !claimsGranted && claimGraceUntil == 0;
   }
 }

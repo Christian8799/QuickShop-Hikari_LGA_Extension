@@ -46,6 +46,7 @@ final class PlanItems {
         Placeholder.unparsed("slots", Plan.count(plan.publishSlots())),
         Placeholder.unparsed("malls", Plan.count(plan.malls())),
         Placeholder.unparsed("warps", Plan.count(plan.warps())),
+        Placeholder.unparsed("claims", Plan.count(plan.claims())),
         Placeholder.unparsed("shops-per-mall", Plan.count(plan.shopsPerMall())),
         Placeholder.unparsed("distance", plan.mallDistance() <= 0 ? "-" : number(plan.mallDistance())),
         Placeholder.unparsed("sale-percent", sale.stripTrailingZeros().toPlainString() + "%")
@@ -129,7 +130,12 @@ final class PlanItems {
     lines.add(plugin.text("gui-status-malls", Placeholder.unparsed("malls", e.maxMalls() == 0 ? "unlimited" : String.valueOf(e.maxMalls())),
                           Placeholder.unparsed("shops", e.maxShopsPerMall() == 0 ? "unlimited" : String.valueOf(e.maxShopsPerMall())),
                           Placeholder.unparsed("distance", number(e.maxDistance()))));
-    if(plugin.warps().enabled()) {
+    if(plugin.permissions().enabled(PlanPermissions.Limit.CLAIMS)) {
+      final int used = plugin.claims().guard().totalChunks(id);
+      lines.add(plugin.text("gui-status-claims", Placeholder.unparsed("claims", e.claims() < 0 ? "unlimited" : e.claims() == 0 ? "none" : String.valueOf(e.claims())),
+                            Placeholder.unparsed("used", String.valueOf(used))));
+    }
+    if(plugin.permissions().enabled(PlanPermissions.Limit.WARPS)) {
       lines.add(plugin.text("gui-status-warps", Placeholder.unparsed("warps", e.warps() < 0 ? "unlimited" : e.warps() == 0 ? "none" : String.valueOf(e.warps()))));
     }
     final LicenseAccount account = plugin.licenseStorage().get(id);

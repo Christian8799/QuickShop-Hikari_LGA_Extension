@@ -59,6 +59,8 @@ public final class LicenseStorage {
           account.setSubscription(sub.getString("plan"), sub.getLong("started-at"), sub.getLong("expires-at"), sub.getBoolean("auto-renew", false));
         }
         account.setGraceUntil(s.getLong("grace-until", 0));
+        account.setClaimsGranted(s.getBoolean("claims-granted", false));
+        account.setClaimGraceUntil(s.getLong("claim-grace-until", 0));
         account.notices().addAll(s.getStringList("notices"));
         accounts.put(id, account);
       } catch(final IllegalArgumentException ex) {
@@ -120,6 +122,8 @@ public final class LicenseStorage {
         yaml.set(base + ".subscription.auto-renew", account.autoRenew());
       }
       yaml.set(base + ".grace-until", account.graceUntil());
+      yaml.set(base + ".claims-granted", account.claimsGranted());
+      yaml.set(base + ".claim-grace-until", account.claimGraceUntil());
       yaml.set(base + ".notices", new ArrayList<>(account.notices()));
     }
     return yaml;

@@ -28,7 +28,7 @@ public final class MallService {
     }
   }
 
-  public enum JoinCheck { OK, WRONG_OWNER, ALREADY_IN_MALL, FULL, DIFFERENT_WORLD, TOO_FAR }
+  public enum JoinCheck { OK, WRONG_OWNER, ALREADY_IN_MALL, NOT_IN_CLAIM, FULL, DIFFERENT_WORLD, TOO_FAR }
 
   private final LgaMarketPlugin plugin;
 
@@ -89,7 +89,7 @@ public final class MallService {
   }
 
   /**
-   * Checks whether a shop may join a mall: same owner, not in a mall yet, mall not full, and
+   * Checks whether a shop may join a mall: same owner, not in a mall yet, standing in the owner's claim (if required), mall not full, and
    * within the maximum distance of every shop already in the mall (same world).
    */
   public JoinCheck checkJoin(final Mall mall, final Shop shop) {
@@ -99,6 +99,9 @@ public final class MallService {
     }
     if(plugin.malls().mallOf(shop.getShopId()) != null) {
       return JoinCheck.ALREADY_IN_MALL;
+    }
+    if(!plugin.claims().allowedInMall(shop, mall.owner())) {
+      return JoinCheck.NOT_IN_CLAIM;
     }
     final List<Shop> members = members(mall);
     final int max = maxShopsPerMall(mall.owner());

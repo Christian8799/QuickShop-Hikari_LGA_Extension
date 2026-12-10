@@ -127,6 +127,10 @@ public final class MallCommand {
       plugin.send(player, "mall-shop-in-mall");
       return;
     }
+    if(!plugin.claims().allowedInMall(shop, ownerId)) {
+      plugin.send(player, "mall-not-in-claim");
+      return;
+    }
     if(!plugin.licenses().canCreateMall(ownerId)) {
       plugin.send(player, "mall-requires-subscription");
       return;
@@ -168,6 +172,7 @@ public final class MallCommand {
     switch(service.checkJoin(mall, shop)) {
       case WRONG_OWNER -> plugin.send(player, "mall-shop-wrong-owner");
       case ALREADY_IN_MALL -> plugin.send(player, "mall-shop-in-mall");
+      case NOT_IN_CLAIM -> plugin.send(player, "mall-not-in-claim");
       case FULL -> plugin.send(player, "mall-full", Placeholder.unparsed("max", limit(service.maxShopsPerMall(mall.owner()))));
       case DIFFERENT_WORLD -> plugin.send(player, "mall-different-world");
       case TOO_FAR -> plugin.send(player, "mall-too-far", Placeholder.unparsed("distance", number(service.maxDistance(mall.owner()))));

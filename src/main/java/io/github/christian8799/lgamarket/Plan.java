@@ -35,6 +35,7 @@ public final class Plan {
   private int malls;
   private int shopsPerMall;
   private int warps;
+  private int claims;
   private double mallDistance;
   private BigDecimal salePercentage;
   private int maxPerPlayer;
@@ -65,6 +66,7 @@ public final class Plan {
     plan.malls = malls;
     plan.shopsPerMall = shopsPerMall;
     plan.warps = warps;
+    plan.claims = claims;
     plan.mallDistance = mallDistance;
     plan.salePercentage = salePercentage;
     plan.maxPerPlayer = maxPerPlayer;
@@ -191,6 +193,17 @@ public final class Plan {
   public void setWarps(final int value) {
 
     this.warps = Math.max(-1, value);
+  }
+
+  /** Claim chunks a holder gets in LandClaimPlugin (subscriptions only). 0 = none, -1 = the claims.max-amount limit. */
+  public int claims() {
+
+    return claims;
+  }
+
+  public void setClaims(final int value) {
+
+    this.claims = Math.max(-1, value);
   }
 
   public double mallDistance() {

@@ -156,6 +156,10 @@ public final class ShopCommand implements CommandExecutor, TabCompleter {
         return;
       }
     }
+    if(!exempt && !plugin.claims().allowedPublished(shop, ownerId)) {
+      plugin.send(player, "shop-not-in-claim");
+      return;
+    }
     final Settings settings = plugin.settings();
     boolean paid = false;
     if(!exempt && settings.feeMode().hasOneTime() && settings.oneTimeFee().signum() > 0) {

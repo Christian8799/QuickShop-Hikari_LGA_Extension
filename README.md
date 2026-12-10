@@ -83,7 +83,7 @@ free **publish slot** instead of the `publish.max-per-player` limit.
 | Idea | One publish slot, usually expensive | A recurring plan that grants several slots and bigger malls |
 | Duration | Permanent or timed (`duration`) | One billing period (e.g. `30d`), renews automatically if the player wants |
 | Stacking | Buy it again for another slot (`max-per-player` caps it) | One at a time; switching to a higher `priority` is an upgrade |
-| Grants | `publish-slots` | `publish-slots`, `malls`, `shops-per-mall`, `mall-distance`, `warps`, optional own `sale-percentage` |
+| Grants | `publish-slots` | `publish-slots`, `malls`, `shops-per-mall`, `mall-distance`, `claims`, `warps`, optional own `sale-percentage` |
 
 How the numbers combine:
 
@@ -107,27 +107,44 @@ collected while the owner is offline on such an economy; use `fee-mode: ONE_TIME
 **Before you enable this on a running server:** with `base-publish-slots: 0`, every already published shop is over the
 limit and enters the grace period. Raise `base-publish-slots` first if you want to keep them.
 
-### Player warps from subscriptions
+### Claims and player warps from subscriptions
 
-A subscription can grant **player warps**: warps that players create themselves and that every player can teleport to.
-LGAMarket does not contain a warp system; it hands out the warp limit of the player's plan to a warp plugin.
-[S-PlayerWarps](https://modrinth.com/plugin/s-playerwarps) (MIT, Paper 1.21.8-1.21.11) fits: its limit is read from a
-permission, everyone can use the menu and teleport by default, and creating a warp through the menu goes through the
-same limited command.
+Subscriptions can grant **claim chunks** and **player warps**. LGAMarket contains neither system; it hands the limit of
+the player's plan to [LandClaimPlugin](https://modrinth.com/plugin/landclaimplugin) (MIT, chunk claims, Paper 1.21.6+),
+which also has claim warps that every player can visit. Warps of LandClaimPlugin can only be set inside the owner's own
+claim, so a warp is always in a claim.
 
 Setup:
 
-1. Install S-PlayerWarps and set `playerwarps.maxWarpsPerPlayer: 0` in its `config.yml` (0 = limit from permissions).
-   Now every player has 0 warps. LGAMarket warns at startup if the value is different.
-2. Give warps to a subscription with the `warps` field in `plans.yml` or in the plan editor (`0` = none, `-1` = the
-   `warps.max-amount` limit). The included `tycoon-mall`, the highest plan, grants 1 warp; the others grant none.
-3. LGAMarket adds the permission `s-playerwarps.limit.<n>` (`warps.permission` in `config.yml`) to online players while
-   the plan is active and removes it when the plan ends, is changed, or the player has no subscription any more.
+1. Install LandClaimPlugin and set `limits.chunkClaimLimit: 0` and `limits.maxWarps: 0` in its `config.yml`. Now every
+   player has no claims and no warps. LGAMarket warns at startup if the values differ.
+2. Give claims and warps to a subscription with the `claims` and `warps` fields in `plans.yml` or in the plan editor
+   (`0` = none, `-1` = the `max-amount` limit from `config.yml`). The included plans are an example of a deliberately
+   tight balance: `starter-mall` 1 chunk, `business-mall` 3 chunks, `tycoon-mall` 6 chunks and 1 warp.
+3. LGAMarket adds the permissions `landclaim.limit.<n>` and `landclaim.warps.limit.<n>` (`claims.permission` and
+   `warps.permission` in `config.yml`) to online players while the plan is active and removes them when it ends or
+   changes.
 
-Notes: the permission is a session attachment, which is enough because only online players create warps. LuckPerms
-applies attachments by default (`apply-bukkit-attachment-permissions: true`). Warps that already exist are not deleted
-when a plan ends; the player just cannot create new ones until they have a plan with warps again. Other warp plugins
-with permission-based limits work by changing `warps.permission` and `warps.max-amount`.
+The permissions are session attachments, which is enough because only online players claim land or set warps.
+LuckPerms applies attachments by default (`apply-bukkit-attachment-permissions: true`). Other warp plugins with
+permission-based limits work by changing `warps.permission`, for example S-PlayerWarps (`s-playerwarps.limit.%amount%`);
+those warps are not tied to claims.
+
+**Claim rules** (`claims.*` in `config.yml`, all switchable):
+
+- `require-for-malls` (default on): a shop can only join a mall, and a mall can only be created, with a shop that stands in
+  a claim of the mall owner.
+- `require-for-published-shops` (default off): the same for every published shop.
+- `require-for-actions` (default on): targets of shop actions must be in the shop owner's claim.
+- When a claim disappears (abandoned, unclaimed, transferred, or removed because a plan ended), affected shops stay for
+  `claims.grace-period` (default 3 days) with a warning, then they leave the mall and are unpublished. Nothing is
+  deleted, and a restart restarts the grace timer.
+- `on-expiry`: a player who got claims from a plan and now has no plan with claims keeps their land for the grace period,
+  then `UNCLAIM_ALL` (default) removes all their claims, or `KEEP` leaves them. This only ever applies to players who
+  got claims from a plan, never to land of staff or players with claims from other sources. If a player is merely
+  downgraded to a smaller plan, nothing is removed; they are told and cannot claim more until they are below the limit.
+
+Existing warps and claims are not deleted when a plan ends, except by `on-expiry` as described above.
 
 ### Plans
 

@@ -87,6 +87,26 @@ warps:
   # The highest limit the warp plugin understands. Plans with warps: -1 get this value.
   max-amount: 100
 
+# Shop actions: a purchase at a shop can do more than hand over items. The owner picks targets with /shop action:
+#   DOOR      opens a door, trapdoor or fence gate for a few seconds (paid entrance, amusement park)
+#   POWER     switches a lever, button, pressure plate or lamp on for a moment (redstone machines, rides, lights)
+#   DISPENSE  fires a dispenser or dropper once (prizes, casino payouts)
+#   MESSAGE   sends the buyer a message
+#   COMMAND   runs a console command (admins only)
+# Tip: sell a cheap ticket item; the purchase is the payment.
+shop-actions:
+  enabled: true
+  # Actions per shop
+  max-actions-per-shop: 4
+  # Targets must be within this many blocks of the shop, in the same world (0 = no limit; admins are never limited)
+  max-distance: 48
+  default-door-seconds: 3
+  default-power-seconds: 1
+  # Longest time a door stays open or a switch stays on
+  max-duration-seconds: 60
+  # Let admins add console commands (false = commands can never be added)
+  allow-commands: true
+
 # Licenses and subscriptions (/shop license). The plans themselves live in plans.yml and can be edited in game
 # with /shop license admin.
 #
@@ -274,3 +294,26 @@ messages:
   claims-grace: "<red>You have no claim plan any more. Your <count> claimed chunks are removed in <time> unless you get a plan with claims again."
   claims-removed: "<red>Your <count> claimed chunks were removed because you have no plan with claims."
   claims-excess: "<yellow>You have <used> claimed chunks but your plan allows <allowed>. You cannot claim more until you are below the limit."
+  actions-disabled: "<red>Shop actions are disabled."
+  actions-not-allowed: "<red>You cannot set up actions on this shop."
+  actions-shop-missing: "<red>That shop does not exist any more."
+  actions-usage: "Usage: <white>/shop action [list|add <door|power|dispense> [seconds]|add message <text>|remove <n>|chance <0-100>|cooldown <seconds>|test <n>|cancel]"
+  actions-help: "<gray>Add: <white>/shop action add door|power|dispense</white>, then right-click the target. Details: <white>/shop action</white>."
+  actions-header: "<gold>Shop actions <gray>(chance <chance>%, cooldown <cooldown>s)"
+  actions-empty: "<gray>No actions yet."
+  actions-line: "<gray><index>. <white><description>"
+  actions-added: "<green>Action added."
+  actions-removed: "<green>Action removed."
+  actions-select: "<yellow>Right-click the target block (<type>) within 30 seconds. <gray>/shop action cancel to abort."
+  actions-select-cancelled: "<yellow>Cancelled."
+  actions-nothing-to-cancel: "<gray>Nothing to cancel."
+  actions-invalid-block: "<red>That block cannot be used for <type>."
+  actions-wrong-world: "<red>The target must be in the same world as the shop."
+  actions-too-far: "<red>The target is too far from the shop (at most <max> blocks)."
+  actions-not-in-claim: "<red>The target must be inside your claim."
+  actions-limit: "<red>A shop can have at most <max> actions."
+  actions-chance-set: "<green>Chance set to <value>%."
+  actions-cooldown-set: "<green>Cooldown set to <value> seconds."
+  actions-index-invalid: "<red>There is no action with that number."
+  actions-test-ran: "<green>Action ran."
+  actions-no-luck: "<gray>No luck this time."

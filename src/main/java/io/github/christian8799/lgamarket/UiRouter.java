@@ -161,6 +161,16 @@ final class UiRouter {
     }
   }
 
+  /** Opens the shop action editor for a shop. Players on inventory menus get a text list instead. */
+  void openActions(final Player player, final long shopId) {
+
+    if(modeOf(player) == Mode.INVENTORY) {
+      plugin.actionPages().sendText(player, shopId);
+    } else {
+      plugin.actionPages().open(player, shopId);
+    }
+  }
+
   void openPlanEditor(final Player player) {
 
     if(!player.hasPermission("lgamarket.admin")) {

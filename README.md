@@ -73,6 +73,33 @@ Menu content is built once as renderer-independent pages (`UiPage`) by `MarketPa
 `DialogUi` and `BedrockForms` only render them. Permission checks and purchase logic live in the controllers and services,
 not in the renderers.
 
+## Shop actions
+
+A shop can do more than hand over items. After a purchase it can open a door, switch redstone, fire a dispenser, send a
+message, or run a command. The purchase is the payment: sell a cheap ticket item and the buyer pays for the effect.
+
+| Action | What it does | Typical use |
+|---|---|---|
+| `door` | Opens a door, trapdoor or fence gate for a few seconds | Paid entrance, amusement park, VIP room |
+| `power` | Switches a lever, button, pressure plate or lamp on for a moment | Redstone machines, rides, lights |
+| `dispense` | Fires a dispenser or dropper once | Prizes, tickets, casino payouts |
+| `message` | Sends the buyer a message (MiniMessage, `<player>`) | Welcome text, instructions |
+| `command` | Runs a console command; `%player%`, `%uuid%`, `%shop%`, `%owner%` (admins only) | Rewards, teleports, anything else |
+
+Setup: look at your shop and run `/shop action`. Players on V2 or Bedrock menus get a dialog or form with buttons; add a
+door, redstone or dispenser, then right-click the target block (30 seconds). Everything also works as text commands:
+`/shop action add door|power|dispense [seconds]`, `add message <text>`, `list`, `remove <n>`, `test <n>`, `chance <0-100>`,
+`cooldown <seconds>`, `cancel`.
+
+- **Casino and lottery:** set `chance` below 100 so the actions fire only sometimes, point a `dispense` action at a dropper
+  with prizes, and add a `message`. `cooldown` limits how often the same buyer can trigger them.
+- **Safety:** only the shop owner (or an admin) can set actions. Targets must be in the same world, within
+  `shop-actions.max-distance` blocks, and inside the owner's claim (`claims.require-for-actions`). Only doors and gates,
+  switches and lamps, and dispensers/droppers are accepted, never containers or other blocks. Doors and switches go back
+  to their old state afterwards, also when the server stops. A purchase never loads chunks just to open a door.
+- Targets in chunks that are not loaded are skipped. If the server crashes while a door is open, it stays open.
+- Commands are admin-only and can be disabled completely with `shop-actions.allow-commands: false`.
+
 ## Licenses and subscriptions
 
 Off by default (`license.enabled: false`, nothing changes until you turn it on). When enabled, publishing a shop needs a
@@ -187,6 +214,7 @@ Players buy plans in `/shop license` (confirmation step, status book, auto-renew
 | `/shop mall info [name]` | Show a mall, by name or by looking at one of its shops |
 | `/shop mall list` | List your malls |
 | `/shop settings [v1\|v2]` | Choose the menu style (without an argument: a screen to pick it) |
+| `/shop action` | Set up what a purchase at the shop you look at does (door, redstone, dispenser, message) |
 | `/shop license` | Open the license and subscription shop (alias: `/shop plans`) |
 | `/shop license status` | Show your slots, subscription, and mall limits |
 | `/shop license admin` | Open the plan editor (admin) |

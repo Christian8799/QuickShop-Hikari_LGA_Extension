@@ -35,6 +35,9 @@ public final class LgaMarketPlugin extends JavaPlugin {
   private UiRouter ui;
   private PlanPermissions permissions;
   private ClaimService claims;
+  private ShopActionStorage actionStorage;
+  private ShopActionService actions;
+  private ActionPages actionPages;
 
   @Override
   public void onEnable() {
@@ -62,6 +65,10 @@ public final class LgaMarketPlugin extends JavaPlugin {
     licenses = new LicenseService(this);
     permissions = new PlanPermissions(this);
     claims = new ClaimService(this);
+    actionStorage = new ShopActionStorage(this);
+    actionStorage.load();
+    actions = new ShopActionService(this, actionStorage);
+    actionPages = new ActionPages(this);
     licenseMenu = new LicenseMenu(this);
     planEditor = new PlanEditorMenu(this);
     prompts = new ChatPrompts(this);
@@ -71,6 +78,7 @@ public final class LgaMarketPlugin extends JavaPlugin {
     getServer().getPluginManager().registerEvents(new ShopListener(this), this);
     getServer().getPluginManager().registerEvents(licenseMenu, this);
     getServer().getPluginManager().registerEvents(permissions, this);
+    getServer().getPluginManager().registerEvents(new ShopActionListener(this, actions), this);
     getServer().getPluginManager().registerEvents(planEditor, this);
     getServer().getPluginManager().registerEvents(prompts, this);
     getServer().getPluginManager().registerEvents(new LicenseListener(this), this);
@@ -117,6 +125,12 @@ public final class LgaMarketPlugin extends JavaPlugin {
     }
     if(permissions != null) {
       permissions.clearAll();
+    }
+    if(actions != null) {
+      actions.shutdown();
+    }
+    if(actionStorage != null) {
+      actionStorage.saveNow();
     }
   }
 
@@ -239,5 +253,15 @@ public final class LgaMarketPlugin extends JavaPlugin {
   ClaimService claims() {
 
     return claims;
+  }
+
+  ShopActionService actions() {
+
+    return actions;
+  }
+
+  ActionPages actionPages() {
+
+    return actionPages;
   }
 }

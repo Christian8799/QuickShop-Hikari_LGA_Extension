@@ -23,17 +23,19 @@ import java.util.UUID;
 @SuppressWarnings("rawtypes")
 public final class ShopCommand implements CommandExecutor, TabCompleter {
 
-  private static final List<String> SUBCOMMANDS = List.of("publish", "unpublish", "mine", "info", "shops", "mall", "license", "settings", "reload");
+  private static final List<String> SUBCOMMANDS = List.of("publish", "unpublish", "mine", "info", "shops", "mall", "action", "license", "settings", "reload");
 
   private final LgaMarketPlugin plugin;
   private final MallCommand mallCommand;
   private final LicenseCommand licenseCommand;
+  private final ActionCommand actionCommand;
 
   public ShopCommand(final LgaMarketPlugin plugin) {
 
     this.plugin = plugin;
     this.mallCommand = new MallCommand(plugin);
     this.licenseCommand = new LicenseCommand(plugin);
+    this.actionCommand = new ActionCommand(plugin);
   }
 
   @Override
@@ -76,6 +78,7 @@ public final class ShopCommand implements CommandExecutor, TabCompleter {
       case "publish" -> publish(player);
       case "unpublish" -> unpublish(player);
       case "mall" -> mallCommand.mall(player, args);
+      case "action", "actions" -> actionCommand.handle(player, args);
       case "settings" -> settings(player, args);
       default -> plugin.send(player, "shop-usage");
     }
@@ -247,6 +250,9 @@ public final class ShopCommand implements CommandExecutor, TabCompleter {
       final String first = args[0].toLowerCase(Locale.ROOT);
       if(first.equals("license") || first.equals("plans")) {
         return licenseCommand.tabComplete(sender, args);
+      }
+      if(first.equals("action") || first.equals("actions")) {
+        return actionCommand.tabComplete(sender, args);
       }
       if(first.equals("settings")) {
         return args.length == 2 ? List.of("v1", "v2").stream().filter(choice -> choice.startsWith(args[1].toLowerCase(Locale.ROOT))).toList() : List.of();

@@ -18,7 +18,7 @@ commands:
     usage: /<command> [<minecraft-item>]
   shop:
     description: Publish shops, manage malls, licenses and menu style
-    usage: /<command> [publish|unpublish|mine|info|shops|mall|license|settings|reload]
+    usage: /<command> [publish|unpublish|mine|info|shops|mall|action|license|settings|reload]
 
 permissions:
   lgamarket.use:
@@ -35,6 +35,9 @@ permissions:
     default: true
   lgamarket.license:
     description: Buy and manage your own licenses and subscriptions
+    default: true
+  lgamarket.actions:
+    description: Set up actions (door, redstone, dispenser, message) on your own shops
     default: true
   lgamarket.bypass-fee:
     description: Exempt from publishing and sales fees and needs no publish slot

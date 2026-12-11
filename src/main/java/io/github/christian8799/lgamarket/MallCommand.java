@@ -109,7 +109,7 @@ public final class MallCommand {
       plugin.send(player, "mall-name-taken", Placeholder.unparsed("name", name));
       return;
     }
-    final Shop shop = MarketCommand.lookedAtShop(player);
+    final Shop shop = ShopCommand.lookedAtShop(player);
     if(shop == null) {
       plugin.send(player, "look-at-shop");
       return;
@@ -163,7 +163,7 @@ public final class MallCommand {
       plugin.send(player, "mall-not-owner");
       return;
     }
-    final Shop shop = MarketCommand.lookedAtShop(player);
+    final Shop shop = ShopCommand.lookedAtShop(player);
     if(shop == null) {
       plugin.send(player, "look-at-shop");
       return;
@@ -191,7 +191,7 @@ public final class MallCommand {
 
   private void remove(final Player player) {
 
-    final Shop shop = MarketCommand.lookedAtShop(player);
+    final Shop shop = ShopCommand.lookedAtShop(player);
     if(shop == null) {
       plugin.send(player, "look-at-shop");
       return;
@@ -239,7 +239,7 @@ public final class MallCommand {
         return;
       }
     } else {
-      final Shop shop = MarketCommand.lookedAtShop(player);
+      final Shop shop = ShopCommand.lookedAtShop(player);
       if(shop == null) {
         plugin.send(player, "look-at-shop");
         return;

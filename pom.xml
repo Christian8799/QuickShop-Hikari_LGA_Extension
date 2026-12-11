@@ -17,6 +17,8 @@
         <paper-api.version>1.21.11-R0.1-SNAPSHOT</paper-api.version>
         <!-- Version, gegen die auch QSFindItemAddOn kompiliert; bei Bedarf an deine Serverversion anpassen -->
         <qs-hikari.version>6.3.0.2</qs-hikari.version>
+        <!-- The Git commit this jar is built from; the updater compares it with the latest main commit. CI passes -DbuildCommit=SHA -->
+        <buildCommit>unknown</buildCommit>
     </properties>
 
     <repositories>
@@ -57,6 +59,7 @@
                 <filtering>true</filtering>
                 <includes>
                     <include>plugin.yml</include>
+                    <include>build-info.properties</include>
                 </includes>
             </resource>
             <resource>
@@ -64,6 +67,7 @@
                 <filtering>false</filtering>
                 <excludes>
                     <exclude>plugin.yml</exclude>
+                    <exclude>build-info.properties</exclude>
                 </excludes>
             </resource>
         </resources>

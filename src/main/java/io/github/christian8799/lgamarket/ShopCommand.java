@@ -23,7 +23,7 @@ import java.util.UUID;
 @SuppressWarnings("rawtypes")
 public final class ShopCommand implements CommandExecutor, TabCompleter {
 
-  private static final List<String> SUBCOMMANDS = List.of("publish", "unpublish", "mine", "info", "shops", "mall", "action", "license", "settings", "reload");
+  private static final List<String> SUBCOMMANDS = List.of("publish", "unpublish", "mine", "info", "shops", "mall", "action", "license", "settings", "update", "reload");
 
   private final LgaMarketPlugin plugin;
   private final MallCommand mallCommand;
@@ -50,6 +50,10 @@ public final class ShopCommand implements CommandExecutor, TabCompleter {
         return true;
       }
       plugin.send(sender, plugin.reloadSettings() ? "reload-ok" : "reload-failed");
+      return true;
+    }
+    if(sub.equals("update")) {
+      update(sender, args);
       return true;
     }
     if(sub.equals("info")) {
@@ -83,6 +87,37 @@ public final class ShopCommand implements CommandExecutor, TabCompleter {
       default -> plugin.send(player, "shop-usage");
     }
     return true;
+  }
+
+  /** /shop update [check|status]: admins can look at the updater and run a check right now. */
+  private void update(final CommandSender sender, final String[] args) {
+
+    if(!sender.hasPermission("lgamarket.admin")) {
+      plugin.send(sender, "no-permission");
+      return;
+    }
+    final AutoUpdater updater = plugin.updater();
+    final String what = args.length < 2 ? "status" : args[1].toLowerCase(Locale.ROOT);
+    if(what.equals("status")) {
+      plugin.send(sender, "update-status", Placeholder.unparsed("installed", AutoUpdater.shortCommit(updater.installedCommit())),
+                  Placeholder.unparsed("staged", updater.stagedCommit() == null ? "none" : AutoUpdater.shortCommit(updater.stagedCommit())),
+                  Placeholder.unparsed("enabled", updater.enabled() ? "on" : "off"),
+                  Placeholder.unparsed("last", updater.last().message()));
+      return;
+    }
+    if(!what.equals("check")) {
+      plugin.send(sender, "update-usage");
+      return;
+    }
+    if(!updater.enabled()) {
+      plugin.send(sender, "update-disabled");
+      return;
+    }
+    plugin.send(sender, "update-checking");
+    plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
+      final AutoUpdater.Outcome outcome = updater.check();
+      plugin.getServer().getScheduler().runTask(plugin, () -> plugin.send(sender, "update-result", Placeholder.unparsed("message", outcome.message())));
+    });
   }
 
   private void settings(final Player player, final String[] args) {
@@ -253,6 +288,9 @@ public final class ShopCommand implements CommandExecutor, TabCompleter {
       }
       if(first.equals("action") || first.equals("actions")) {
         return actionCommand.tabComplete(sender, args);
+      }
+      if(first.equals("update")) {
+        return args.length == 2 ? List.of("check", "status").stream().filter(choice -> choice.startsWith(args[1].toLowerCase(Locale.ROOT))).toList() : List.of();
       }
       if(first.equals("settings")) {
         return args.length == 2 ? List.of("v1", "v2").stream().filter(choice -> choice.startsWith(args[1].toLowerCase(Locale.ROOT))).toList() : List.of();

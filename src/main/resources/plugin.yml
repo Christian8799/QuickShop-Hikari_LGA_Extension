@@ -18,7 +18,7 @@ commands:
     usage: /<command> [<minecraft-item>]
   shop:
     description: Publish shops, manage malls, licenses and menu style
-    usage: /<command> [publish|unpublish|mine|info|shops|mall|action|license|settings|reload]
+    usage: /<command> [publish|unpublish|mine|info|shops|mall|action|license|settings|update|reload]
 
 permissions:
   lgamarket.use:

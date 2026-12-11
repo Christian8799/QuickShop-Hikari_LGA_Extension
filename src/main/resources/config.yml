@@ -87,6 +87,17 @@ warps:
   # The highest limit the warp plugin understands. Plans with warps: -1 get this value.
   max-amount: 100
 
+# Auto-update. New builds of LGAMarket are published on GitHub (release "main-<commit>"). The updater downloads the new
+# jar, checks its SHA-256 checksum and that it really is this plugin, and puts it into plugins/update/. The server installs
+# it on the next full restart; nothing is replaced while the server runs, and any failure leaves the plugin untouched.
+# Local builds without commit metadata never update themselves. /shop update check runs a check right now.
+updater:
+  enabled: true
+  # Hours between checks (0 = only when the server starts)
+  check-interval-hours: 24
+  # Tell admins (lgamarket.admin) when a new build is waiting for a restart
+  notify-admins: true
+
 # Shop actions: a purchase at a shop can do more than hand over items. The owner picks targets with /shop action:
 #   DOOR      opens a door, trapdoor or fence gate for a few seconds (paid entrance, amusement park)
 #   POWER     switches a lever, button, pressure plate or lamp on for a moment (redstone machines, rides, lights)
@@ -317,3 +328,9 @@ messages:
   actions-index-invalid: "<red>There is no action with that number."
   actions-test-ran: "<green>Action ran."
   actions-no-luck: "<gray>No luck this time."
+  update-usage: "Usage: <white>/shop update [check|status]"
+  update-disabled: "<red>The updater is switched off (updater.enabled: false)."
+  update-checking: "<gray>Checking for a new build ..."
+  update-result: "<gray>Update: <white><message>"
+  update-status: "<gold>Updater <gray>(<enabled>) <gray>| installed: <white><installed> <gray>| staged: <white><staged><newline><gray>Last check: <white><last>"
+  update-staged-notice: "<yellow>A new LGAMarket build (<white><commit></white>) is staged. Restart the server to install it."

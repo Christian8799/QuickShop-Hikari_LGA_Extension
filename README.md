@@ -191,6 +191,25 @@ are all messages.
 
 Players buy plans in `/shop license` (confirmation step, status book, auto-renew toggle).
 
+## Auto-update
+
+LGAMarket updates itself the way ThatsABan does. Every successful build of the `main` branch is published as the GitHub
+release `main-<commit>` with the assets `LGAMarket.jar` and `LGAMarket.jar.sha256` (see `.github/workflows/build.yml`).
+The jar knows the commit it was built from (`build-info.properties`).
+
+1. When the server starts, and every `updater.check-interval-hours` hours, the updater compares that commit with the
+   latest `main` commit.
+2. If there is a newer build, it downloads the jar and checks the SHA-256 checksum and that the file really is the
+   `LGAMarket` plugin.
+3. It stores the jar in `plugins/update/`. The server installs it on the **next full restart**; nothing is replaced while it
+   runs. Admins (`lgamarket.admin`) are told that a build is waiting (`updater.notify-admins`).
+4. Any problem (no network, wrong checksum, wrong plugin) leaves the installed plugin untouched and is logged.
+
+`/shop update check` checks right now, `/shop update status` shows the installed and the staged build. Builds without a
+commit (local `mvn package` runs) never update themselves. Switch everything off with `updater.enabled: false`.
+These are development builds of `main`, not versioned releases: review a change before merging it, because a merge ships
+to every server that has the updater on.
+
 ## Commands
 
 `/ah` only opens the marketplace, and its tab completion lists nothing but item names. Everything else is under
@@ -215,6 +234,7 @@ Players buy plans in `/shop license` (confirmation step, status book, auto-renew
 | `/shop mall list` | List your malls |
 | `/shop settings [v1\|v2]` | Choose the menu style (without an argument: a screen to pick it) |
 | `/shop action` | Set up what a purchase at the shop you look at does (door, redstone, dispenser, message) |
+| `/shop update [check\|status]` | Check for a new build now, or show the updater state (admin) |
 | `/shop license` | Open the license and subscription shop (alias: `/shop plans`) |
 | `/shop license status` | Show your slots, subscription, and mall limits |
 | `/shop license admin` | Open the plan editor (admin) |

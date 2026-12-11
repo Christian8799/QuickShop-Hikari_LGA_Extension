@@ -38,6 +38,7 @@ public final class LgaMarketPlugin extends JavaPlugin {
   private ShopActionStorage actionStorage;
   private ShopActionService actions;
   private ActionPages actionPages;
+  private AutoUpdater updater;
 
   @Override
   public void onEnable() {
@@ -69,6 +70,7 @@ public final class LgaMarketPlugin extends JavaPlugin {
     actionStorage.load();
     actions = new ShopActionService(this, actionStorage);
     actionPages = new ActionPages(this);
+    updater = new AutoUpdater(this);
     licenseMenu = new LicenseMenu(this);
     planEditor = new PlanEditorMenu(this);
     prompts = new ChatPrompts(this);
@@ -78,6 +80,7 @@ public final class LgaMarketPlugin extends JavaPlugin {
     getServer().getPluginManager().registerEvents(new ShopListener(this), this);
     getServer().getPluginManager().registerEvents(licenseMenu, this);
     getServer().getPluginManager().registerEvents(permissions, this);
+    getServer().getPluginManager().registerEvents(updater, this);
     getServer().getPluginManager().registerEvents(new ShopActionListener(this, actions), this);
     getServer().getPluginManager().registerEvents(planEditor, this);
     getServer().getPluginManager().registerEvents(prompts, this);
@@ -101,6 +104,18 @@ public final class LgaMarketPlugin extends JavaPlugin {
       claims.registerEvents();
     });
     getServer().getScheduler().runTaskTimer(this, claims::reconcile, 20L * 60, 20L * 60);
+    if(updater.enabled()) {
+      updater.checkInBackground();
+      final long hours = getConfig().getLong("updater.check-interval-hours", 24L);
+      if(hours > 0) {
+        final long ticks = Math.min(hours, 24L * 30) * 60L * 60L * 20L;
+        getServer().getScheduler().runTaskTimer(this, () -> {
+          if(updater.enabled()) {
+            updater.checkInBackground();
+          }
+        }, ticks, ticks);
+      }
+    }
     getLogger().info("LGAMarket enabled, " + storage.all().size() + " published shops, " + malls.all().size() + " malls and "
                      + plans.all().size() + " plans loaded (licenses " + (settings.license().enabled() ? "enabled" : "disabled") + ").");
   }
@@ -253,6 +268,11 @@ public final class LgaMarketPlugin extends JavaPlugin {
   ClaimService claims() {
 
     return claims;
+  }
+
+  AutoUpdater updater() {
+
+    return updater;
   }
 
   ShopActionService actions() {

@@ -39,6 +39,8 @@ public final class LgaMarketPlugin extends JavaPlugin {
   private ShopActionService actions;
   private ActionPages actionPages;
   private AutoUpdater updater;
+  private ShopStudio studio;
+  private ShopCommand shopCommand;
 
   @Override
   public void onEnable() {
@@ -71,6 +73,7 @@ public final class LgaMarketPlugin extends JavaPlugin {
     actions = new ShopActionService(this, actionStorage);
     actionPages = new ActionPages(this);
     updater = new AutoUpdater(this);
+    studio = new ShopStudio(this);
     licenseMenu = new LicenseMenu(this);
     planEditor = new PlanEditorMenu(this);
     prompts = new ChatPrompts(this);
@@ -96,9 +99,12 @@ public final class LgaMarketPlugin extends JavaPlugin {
     final PluginCommand shopCommand = getCommand("shop");
     if(shopCommand != null) {
       final ShopCommand shopExecutor = new ShopCommand(this);
+      this.shopCommand = shopExecutor;
       shopCommand.setExecutor(shopExecutor);
       shopCommand.setTabCompleter(shopExecutor);
     }
+    studio.registerPermissions();
+    studio.registerBehaviors();
     getServer().getScheduler().runTask(this, () -> {
       permissions.checkPlugins();
       claims.registerEvents();
@@ -144,6 +150,9 @@ public final class LgaMarketPlugin extends JavaPlugin {
     if(actions != null) {
       actions.shutdown();
     }
+    if(studio != null) {
+      studio.shutdown();
+    }
     if(actionStorage != null) {
       actionStorage.saveNow();
     }
@@ -157,6 +166,7 @@ public final class LgaMarketPlugin extends JavaPlugin {
       settings = Settings.load(getConfig());
       plans.load();
       permissions.reset();
+      studio.registerPermissions();
       return true;
     } catch(final RuntimeException ex) {
       getLogger().log(Level.WARNING, "Could not reload config.yml", ex);
@@ -268,6 +278,16 @@ public final class LgaMarketPlugin extends JavaPlugin {
   ClaimService claims() {
 
     return claims;
+  }
+
+  ShopStudio studio() {
+
+    return studio;
+  }
+
+  ShopCommand shopCommand() {
+
+    return shopCommand;
   }
 
   AutoUpdater updater() {

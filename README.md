@@ -41,6 +41,34 @@ Rules (`config.yml` → `mall`):
 return the config values, raised by the player's active subscription when licenses are enabled. `count` returns single
 shops, malls, and mall shops per player.
 
+## Shops without chat input
+
+QuickShop asks for prices and amounts in chat. LGAMarket replaces that with dialogs (Java 1.21.6+) and forms (Bedrock),
+and QuickShop keeps doing the actual work: its permissions, protection checks, limits, taxes, fees and events all apply
+exactly as before. LGAMarket registers two click behaviors in QuickShop (`LGA_TRADE` and `LGA_CONTROL`):
+
+| Click | What happens |
+|---|---|
+| Left-click a shop sign or chest | **Buy or sell**: quick amounts (1, 4, 16, 64) with the total price on each button, or any other amount with a confirmation |
+| Left-click a chest with an item in hand (no shop yet) | **Create a shop**: one form for the price and, if you may, "buy instead of sell" |
+| Right-click the sign as owner or staff | **Manage**: change the price, publish or unpublish in the marketplace, set up door and redstone actions |
+
+Players on inventory menus (`/playersettings` or `/shop settings` set to V1) and clients without dialogs get QuickShop's own
+menus instead, so nobody is locked out.
+
+**Switching it on.** QuickShop decides what a click does in its `interaction.yml`, and by default that is the old chat mode.
+`/shop setup status` shows what is active. `/shop setup studio` switches to the dialogs and forms of LGAMarket,
+`/shop setup menus` to QuickShop's own inventory menus (no chat for trading, but typed values still use chat), and
+`/shop setup chat` back to the original. The command keeps a backup (`interaction.yml.lgamarket-backup`) and applies the
+change at once, without a restart.
+
+**Everybody can create shops.** QuickShop only lets operators create shops until a player has its permission group
+`quickshop.player`; normal players could only use shops. With `shops.grant-quickshop-player: true` (default) LGAMarket gives
+that group to everybody. A permission plugin can still deny it for single players or groups.
+
+What stays in QuickShop: staff and permission management, transferring and deleting shops, shop history. A message in the
+manage dialog points there. If you want to change these flows, `StudioPages` and `StudioBehaviors` are the only places.
+
 ## Menu styles (V1, V2, Bedrock)
 
 Every menu exists in three styles. Players pick their own with `/shop settings`; nobody is migrated by force.
@@ -233,6 +261,7 @@ to every server that has the updater on.
 | `/shop mall info [name]` | Show a mall, by name or by looking at one of its shops |
 | `/shop mall list` | List your malls |
 | `/shop settings [v1\|v2]` | Choose the menu style (without an argument: a screen to pick it) |
+| `/shop setup [status\|studio\|menus\|chat]` | Choose how a click on a shop works: dialogs, QuickShop menus, or chat (admin) |
 | `/shop action` | Set up what a purchase at the shop you look at does (door, redstone, dispenser, message) |
 | `/shop update [check\|status]` | Check for a new build now, or show the updater state (admin) |
 | `/shop license` | Open the license and subscription shop (alias: `/shop plans`) |

@@ -23,7 +23,7 @@ import java.util.UUID;
 @SuppressWarnings("rawtypes")
 public final class ShopCommand implements CommandExecutor, TabCompleter {
 
-  private static final List<String> SUBCOMMANDS = List.of("publish", "unpublish", "mine", "info", "shops", "mall", "action", "license", "settings", "update", "reload");
+  private static final List<String> SUBCOMMANDS = List.of("publish", "unpublish", "mine", "info", "shops", "mall", "action", "license", "settings", "setup", "update", "reload");
 
   private final LgaMarketPlugin plugin;
   private final MallCommand mallCommand;
@@ -54,6 +54,10 @@ public final class ShopCommand implements CommandExecutor, TabCompleter {
     }
     if(sub.equals("update")) {
       update(sender, args);
+      return true;
+    }
+    if(sub.equals("setup")) {
+      plugin.studio().setup(sender, args);
       return true;
     }
     if(sub.equals("info")) {
@@ -163,6 +167,16 @@ public final class ShopCommand implements CommandExecutor, TabCompleter {
       plugin.send(player, "look-at-shop");
       return;
     }
+    publish(player, shop);
+  }
+
+  /** Publishes the given shop for the player: ownership, slots, claims, fees. Used by /shop publish and the shop menu. */
+  void publish(final Player player, final Shop shop) {
+
+    if(!player.hasPermission("lgamarket.publish")) {
+      plugin.send(player, "no-permission");
+      return;
+    }
     final UUID ownerId = shop.getOwner().isRealPlayer() ? shop.getOwner().getUniqueId() : null;
     if(ownerId == null) {
       plugin.send(player, "not-player-shop");
@@ -243,6 +257,12 @@ public final class ShopCommand implements CommandExecutor, TabCompleter {
       plugin.send(player, "look-at-shop");
       return;
     }
+    unpublish(player, shop);
+  }
+
+  /** Takes the given shop out of the marketplace (owner or admin). Used by /shop unpublish and the shop menu. */
+  void unpublish(final Player player, final Shop shop) {
+
     if(!plugin.storage().isPublished(shop.getShopId())) {
       plugin.send(player, "not-published");
       return;
@@ -288,6 +308,9 @@ public final class ShopCommand implements CommandExecutor, TabCompleter {
       }
       if(first.equals("action") || first.equals("actions")) {
         return actionCommand.tabComplete(sender, args);
+      }
+      if(first.equals("setup")) {
+        return args.length == 2 ? List.of("status", "studio", "menus", "chat").stream().filter(choice -> choice.startsWith(args[1].toLowerCase(Locale.ROOT))).toList() : List.of();
       }
       if(first.equals("update")) {
         return args.length == 2 ? List.of("check", "status").stream().filter(choice -> choice.startsWith(args[1].toLowerCase(Locale.ROOT))).toList() : List.of();

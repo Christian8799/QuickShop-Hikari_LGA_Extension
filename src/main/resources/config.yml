@@ -87,6 +87,18 @@ warps:
   # The highest limit the warp plugin understands. Plans with warps: -1 get this value.
   max-amount: 100
 
+# Shops without chat input. LGAMarket adds shop dialogs (Java 1.21.6+) and forms (Bedrock) to QuickShop: create a shop,
+# buy and sell with a quantity, change the price, publish a shop, set up actions. QuickShop still does the work, so its
+# permissions, protection checks, limits, taxes and events stay in charge. Switch the click behavior of QuickShop with
+#   /shop setup studio   dialogs and forms (this plugin)
+#   /shop setup menus    QuickShop's own inventory menus
+#   /shop setup chat     QuickShop's original chat mode
+# /shop setup status shows what is active. Players on inventory menus (/playersettings) always get QuickShop's menus.
+shops:
+  # QuickShop only lets operators create shops until players have its permission group quickshop.player.
+  # true = everybody gets that group automatically (a permission plugin can still deny it for single players)
+  grant-quickshop-player: true
+
 # Auto-update. New builds of LGAMarket are published on GitHub (release "main-<commit>"). The updater downloads the new
 # jar, checks its SHA-256 checksum and that it really is this plugin, and puts it into plugins/update/. The server installs
 # it on the next full restart; nothing is replaced while the server runs, and any failure leaves the plugin untouched.
@@ -334,3 +346,13 @@ messages:
   update-result: "<gray>Update: <white><message>"
   update-status: "<gold>Updater <gray>(<enabled>) <gray>| installed: <white><installed> <gray>| staged: <white><staged><newline><gray>Last check: <white><last>"
   update-staged-notice: "<yellow>A new LGAMarket build (<white><commit></white>) is staged. Restart the server to install it."
+  studio-create-cancelled: "<yellow>Shop creation cancelled."
+  studio-create-expired: "<red>The shop creation ran out. Click the chest with the item again."
+  studio-shop-changed: "<red>This shop changed while the window was open. Click it again."
+  studio-not-manager: "<red>You cannot manage this shop."
+  setup-usage: "Usage: <white>/shop setup [status|studio|menus|chat]"
+  setup-missing: "<red>QuickShop's interaction.yml was not found."
+  setup-status: "<gold>Shop clicks: <white><style> <gray>(sign left-click: <trade>, sign right-click: <control>)<newline><gray>Change with <white>/shop setup studio|menus|chat"
+  setup-applied: "<green>Shop clicks now use <white><mode></white>. A backup is in QuickShop's folder (interaction.yml.lgamarket-backup)."
+  setup-applied-restart: "<yellow>Saved <white><mode></white>, but QuickShop could not reload it. Restart the server to apply it."
+  setup-failed: "<red>Could not change interaction.yml: <reason>"
